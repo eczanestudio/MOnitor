@@ -50,6 +50,36 @@ ol{line-height:1.7;padding-left:20px;text-align:left}
 .note-ok{margin:14px auto 0;max-width:520px;padding:12px 14px;border-radius:12px;background:#ecfdf3;border:1px solid #b7ebc9;color:#14532d;font-size:14px;line-height:1.5;text-align:left}.note-ok .ic{color:var(--ok);margin-right:6px}
 footer{text-align:center;color:var(--muted);font-size:12.5px;padding-bottom:30px}
 @media(max-width:640px){.pk{grid-template-columns:1fr}.tp{grid-template-columns:1fr 1fr}.row2,.opt{grid-template-columns:1fr}.card{padding:18px}}
+/* ---- Reka bentuk MOnitor (kemas) ---- */
+body{background:radial-gradient(900px 500px at 100% 0,#e3f3f4 0,transparent 60%),var(--bg)}
+header{position:relative;overflow:hidden;background:linear-gradient(140deg,#063d4d 0%,#087f8c 60%,#1aa2a0 100%);padding:46px 20px 92px}
+header:before,header:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+header:before{width:380px;height:380px;top:-170px;right:-90px}header:after{width:260px;height:260px;bottom:-150px;left:-70px}
+header>*{position:relative}
+header h1{font-size:34px}.logo{width:46px;height:46px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:16px;font-size:13px;color:#d3eff0}
+.trust span{display:inline-flex;align-items:center;gap:6px}.trust .ic{width:16px;height:16px;color:#9ff0e0}
+.wrap{margin-top:-58px;position:relative;z-index:2}
+.card{border-radius:22px;padding:28px 30px;box-shadow:0 22px 60px rgba(18,48,68,.10),0 2px 6px rgba(18,48,68,.04)}
+.feat div{background:linear-gradient(160deg,#f1f9fa,#e8f4f5);border:1px solid #d9eef0;padding:14px 16px}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:10px 18px 18px;margin:18px 0;background:#fcfefe}
+legend{font-size:15px;padding:0 8px;display:flex;align-items:center}
+.step{width:28px;height:28px;background:linear-gradient(145deg,#087f8c,#1aa2a0);box-shadow:0 4px 10px rgba(8,127,140,.3);margin-right:8px}
+input,select,textarea{padding:11px 13px;border-radius:12px;background:#f7fafb;transition:border-color .15s,background .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:var(--pri);box-shadow:0 0 0 4px rgba(11,127,138,.14)}
+.opt label,.pk label,.tp label{transition:border-color .15s,box-shadow .15s,transform .15s;background:#fff}
+.pk label:hover,.tp label:hover,.opt label:hover{border-color:#9fd8dd;transform:translateY(-2px);box-shadow:0 8px 20px rgba(18,48,68,.08)}
+.pk label{padding:18px 16px;border-radius:16px}
+.pk label:nth-child(2):after{content:"PALING POPULAR";position:absolute;top:-10px;right:12px;background:linear-gradient(90deg,#f59e0b,#f97316);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:999px;box-shadow:0 4px 10px rgba(249,115,22,.3)}
+.pk label:has(input:checked),.tp label:has(input:checked),.opt label:has(input:checked){background:linear-gradient(160deg,#f0fafa,#e3f4f5)}
+.tp label{border-radius:14px;padding:14px 10px}
+.sum{border-radius:16px;box-shadow:0 10px 26px rgba(8,127,140,.12)}.sum h3{background:linear-gradient(90deg,#087f8c,#1aa2a0);padding:11px 16px}
+.chk{background:#f4f9fa;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:16px;line-height:1.5}
+.btn{height:52px;border-radius:13px;background:linear-gradient(135deg,#087f8c,#0b9aa0);box-shadow:0 12px 24px rgba(8,127,140,.28);transition:transform .15s,box-shadow .15s}
+.btn:hover{background:linear-gradient(135deg,#076e79,#0a8a90);transform:translateY(-1px);box-shadow:0 16px 30px rgba(8,127,140,.32)}
+.btn2{border-radius:13px}.pay{border-radius:16px;background:#fff}
+footer{padding:10px 0 36px}footer b{color:var(--pri)}
+@media(max-width:640px){header{padding:34px 16px 84px}header h1{font-size:28px}.card{padding:20px 16px;border-radius:18px}fieldset{padding:8px 12px 14px}.formtitle{font-size:14px;letter-spacing:.12em}.pk label:nth-child(2){margin-top:8px}}
 </style>
 </head>
 <body>
@@ -57,6 +87,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding-bottom:30px
  <div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><h1>MOnitor</h1></div><div class="tag">Sistem pengurusan MO Klinik Kesihatan Malaysia</div>
  <p>Jana jadual bertugas bulanan, urus cuti &amp; tukar sesi, dan maklumkan MO melalui WhatsApp — semuanya dalam satu sistem untuk klinik anda.</p>
  <div class="formtitle">BORANG PENDAFTARAN</div>
+ <div class="trust"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Percubaan percuma 5 hari</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Data disimpan dengan selamat</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>Pengesahan dalam 24 jam</span></div>
 </header>
 <div class="wrap">
  <div class="card" id="formCard">
