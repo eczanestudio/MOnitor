@@ -42,9 +42,9 @@ ownerLog/{id}                 log tindakan konsol                               
    - Firestore → *Start collection* `owners` → Document ID = UID itu → medan `nama` (string).
 
 3. **Hos** — commit & push folder `saas/` ke GitHub. Pautan:
-   - Konsol: `https://abdulhafiz7.github.io/MO-KK-Gopeng/saas/owner.html`
-   - Klinik: `https://abdulhafiz7.github.io/MO-KK-Gopeng/saas/app.html?k=kodklinik`
-   (domain `abdulhafiz7.github.io` sudah dibenarkan dalam Authentication.)
+   - Konsol: `https://eczanestudio.github.io/MOnitor/saas/owner.html`
+   - Klinik: `https://eczanestudio.github.io/MOnitor/saas/app.html?k=kodklinik`
+   (domain `eczanestudio.github.io` sudah dibenarkan dalam Authentication.)
 
 4. **Klinik baharu** — Konsol → *+ Tambah klinik* → isi maklumat, tarikh tamat, harga, admin pertama → sistem mencipta akaun admin + PIN awal (dipaparkan sekali) dan memberi pautan klinik.
 

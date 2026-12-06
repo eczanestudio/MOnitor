@@ -6,7 +6,7 @@ Klinik baharu boleh memohon sendiri melalui halaman awam. Anda menyemak dan melu
 1. Firebase Console → Firestore → **Rules** → tampal semula `saas/firestore.rules` → *Publish*.
    Ini menambah koleksi `applications`. Sesiapa boleh **mencipta** satu permohonan yang sah, tetapi hanya pemilik boleh membaca, mengubah atau memadamnya.
 2. Push ke GitHub. Pautan pendaftaran anda:
-   `https://abdulhafiz7.github.io/MO-KK-Gopeng/saas/daftar.html`
+   `https://eczanestudio.github.io/MOnitor/saas/daftar.html`
 
 ## Aliran
 | Langkah | Siapa | Di mana |
