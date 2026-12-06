@@ -78,8 +78,34 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
 .btn{height:52px;border-radius:13px;background:linear-gradient(135deg,#087f8c,#0b9aa0);box-shadow:0 12px 24px rgba(8,127,140,.28);transition:transform .15s,box-shadow .15s}
 .btn:hover{background:linear-gradient(135deg,#076e79,#0a8a90);transform:translateY(-1px);box-shadow:0 16px 30px rgba(8,127,140,.32)}
 .btn2{border-radius:13px}.pay{border-radius:16px;background:#fff}
-footer{padding:10px 0 36px}footer b{color:var(--pri)}
+.pk label{display:flex;flex-direction:column}.pk .pr{line-height:1.4}.pk .ln{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;white-space:nowrap}.pk .sv{background:#e7f6ec;border-radius:999px;padding:2px 7px;font-size:10.5px}.pk{grid-template-columns:repeat(3,minmax(0,1fr))}.pk label{padding:16px 13px;min-width:0}.pk .ln{font-size:13px}.pk .per{margin-top:auto;padding-top:10px}.pk .pr{margin-bottom:10px}footer{padding:10px 0 36px}footer b{color:var(--pri)}
 @media(max-width:640px){header{padding:34px 16px 84px}header h1{font-size:28px}.card{padding:20px 16px;border-radius:18px}fieldset{padding:8px 12px 14px}.formtitle{font-size:14px;letter-spacing:.12em}.pk label:nth-child(2){margin-top:8px}}
+
+/* ---- Bayaran & selesai ---- */
+#payCard>h2{display:flex;align-items:center;font-size:22px}
+#payCard .pay{box-shadow:0 6px 18px rgba(18,48,68,.05);padding:16px 18px}
+#payCard .pay h4{display:flex;align-items:center;gap:4px;font-size:15px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+#payTo .kv{padding:9px 0}#payTo .cp{border-radius:999px;padding:5px 12px;background:#eef8f9;border-color:#cdeef1;transition:background .15s}#payTo .cp:hover{background:#dff2f4}
+.qr{max-width:240px;padding:10px;background:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(18,48,68,.10)}
+.drop{border-radius:16px;padding:22px 16px;background:linear-gradient(160deg,#f6fbfc,#eef8f9);transition:border-color .15s,background .15s}.drop:hover{border-color:var(--pri);background:#eaf6f7}
+.drop input[type=file]{font-size:13.5px;cursor:pointer}.drop input[type=file]::file-selector-button{border:0;background:var(--pri);color:#fff;font-weight:700;padding:9px 16px;border-radius:10px;margin-right:12px;cursor:pointer}
+.prev{border-radius:12px;box-shadow:0 6px 16px rgba(18,48,68,.12)}
+#pf .hint{background:#f4f9fa;border-radius:10px;padding:9px 12px}
+.btn2{transition:background .15s}.btn2:hover{background:#eef8f9}
+#doneCard{overflow:hidden;padding-top:0}
+#doneCard .done{padding:0 0 8px}
+#doneCard .big{margin:0 -30px 18px;padding:30px 0 22px;background:linear-gradient(160deg,#ecfdf3,#f0fafa)}
+.okic{width:76px;height:76px;padding:12px;border-radius:50%;background:#fff;box-shadow:0 10px 26px rgba(21,128,61,.22)}
+#doneCard h2{font-size:24px}
+.ref{font-size:22px;padding:12px 22px;border:2px dashed #9fd8dd;background:#f6fbfc;border-radius:14px;color:var(--pri-d)}
+#doneSteps{list-style:none;counter-reset:s;padding:0;max-width:460px;margin:18px auto}
+#doneSteps li{counter-increment:s;position:relative;padding:4px 0 14px 42px;line-height:1.5;font-size:14px}
+#doneSteps li:before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#087f8c,#1aa2a0);color:#fff;font-weight:800;font-size:13px}
+#doneSteps li:not(:last-child):after{content:"";position:absolute;left:13.5px;top:32px;bottom:2px;width:1px;background:#cfe6e9}
+.btn.wa{background:linear-gradient(135deg,#25d366,#1ebe5a)}.btn.wa:hover{background:linear-gradient(135deg,#1ebe5a,#17a84f)}
+.wa{max-width:460px;margin:12px auto 0;border-radius:13px;box-shadow:0 10px 22px rgba(37,211,102,.28)}
+.note-ok{border-radius:14px}
+@media(max-width:640px){#doneCard .big{margin:0 -16px 16px}}
 </style>
 </head>
 <body>
@@ -227,7 +253,7 @@ function drawPlans() {
   const cur = f.pakej?.value || "p1";
   $("#pk").innerHTML = PLANS.map((p, i) => { const h = p.harga || {}, lo = i ? PLANS[i - 1].maxMO + 1 : 1;
     const save = m => h[1] && h[m] ? Math.round(100 - h[m] / (h[1] * m) * 100) : 0;
-    return `<label><input type="radio" name="pakej" value="${p.id}" ${p.id === cur ? "checked" : ""}><div class="nm">${p.nama}</div><div class="mo">${lo}–${p.maxMO} MO</div><div class="pr"><b>${rm(h[1])}</b> / bulan<br><b>${rm(h[3])}</b> / 3 bulan ${save(3) > 0 ? `<span class="sv">jimat ${save(3)}%</span>` : ""}<br><b>${rm(h[6])}</b> / 6 bulan ${save(6) > 0 ? `<span class="sv">jimat ${save(6)}%</span>` : ""}</div>${h[1] && p.maxMO ? `<div class="per">Serendah <b>RM${(h[1] / p.maxMO).toFixed(2)}</b> / MO sebulan<br><span style="font-size:11.5px">(RM${h[1]} ÷ ${p.maxMO} MO)</span></div>` : ""}</label>`; }).join("");
+    return `<label><input type="radio" name="pakej" value="${p.id}" ${p.id === cur ? "checked" : ""}><div class="nm">${p.nama}</div><div class="mo">${lo}–${p.maxMO} MO</div><div class="pr"><div class="ln"><span><b>${rm(h[1])}</b> / bulan</span></div><div class="ln"><span><b>${rm(h[3])}</b> / 3 bulan</span>${save(3) > 0 ? `<span class="sv">jimat ${save(3)}%</span>` : ""}</div><div class="ln"><span><b>${rm(h[6])}</b> / 6 bulan</span>${save(6) > 0 ? `<span class="sv">jimat ${save(6)}%</span>` : ""}</div></div>${h[1] && p.maxMO ? `<div class="per">Serendah <b>RM${(h[1] / p.maxMO).toFixed(2)}</b> / MO sebulan<br><span style="font-size:11.5px">(RM${h[1]} ÷ ${p.maxMO} MO)</span></div>` : ""}</label>`; }).join("");
   $$("#pk input").forEach(r => r.onchange = () => { pkTouched = true; checkPk(); drawTempoh(); });
   drawTempoh();
 }
