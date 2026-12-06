@@ -99,5 +99,38 @@ if(FIREBASE_READY&&(CLOCK==="tiada"||CLOCK==="digantung")){const m=!CID?"Pautan 
 setInterval(subBanner,1500);subBanner();
 /* ===== Log masuk PIN: nama + PIN 6 digit; PIN = kata laluan Firebase Auth ===== */`);
 
+
+/* ---- 9. Halaman log masuk klinik: reka bentuk MOnitor (index.html tidak diubah) ---- */
+rep('<div class="login-hero"><div class="eyebrow login-eyebrow">PENGURUSAN OPERASI • PENJADUALAN TUGAS</div>', '<div class="login-hero"><div class="lg-pill"><i class=fi-calendar></i> MOnitor</div><div class="eyebrow login-eyebrow">PENGURUSAN OPERASI • PENJADUALAN TUGAS</div>');
+rep('bagi memastikan kelancaran operasi harian klinik.</p></div>', 'bagi memastikan kelancaran operasi harian klinik.</p><ul class="lg-feat"><li><i class=fi-calendar></i><span><b>Jadual automatik</b>Giliran, cuti &amp; minimum staf</span></li><li><i class=fi-swap></i><span><b>Cuti &amp; tukar sesi</b>Mohon &amp; lulus dalam talian</span></li><li><i class=fi-whatsapp></i><span><b>Makluman WhatsApp</b>Terus kepada setiap MO</span></li></ul></div>');
+rep('<section class="login-panel"><div class="login-box"><div class="eyebrow">SELAMAT DATANG</div>', '<section class="login-panel"><div class="login-box"><div class="lg-mbrand"><i class=fi-calendar></i><div><b>MOnitor</b><span data-cl="nama">Klinik</span></div></div><div class="lg-badge"><i class=fi-lock></i></div><div class="eyebrow">SELAMAT DATANG</div>');
+rep('<label for="loginUser">Nama</label><select id="loginUser" required>', '<label for="loginUser">Nama</label><div class="lg-in"><i class=fi-user></i><select id="loginUser" required>');
+rep('<option value="">Memuatkan senarai…</option></select></div>', '<option value="">Memuatkan senarai…</option></select></div></div>');
+rep('<label for="loginPin">PIN</label><input id="loginPin"', '<label for="loginPin">PIN 6 digit</label><div class="lg-in"><i class=fi-lock></i><input id="loginPin"');
+rep('required placeholder="••••••"></div><button class="btn primary" style="width:100%;justify-content:center;padding:12px" type="submit">Log Masuk <i class=fi-login></i></button></form>', 'required placeholder="••••••"></div></div><button class="btn primary lg-btn" type="submit">Log Masuk <i class=fi-login></i></button></form>');
+rep('<button class="btn primary" style="width:100%;justify-content:center;padding:12px" type="submit">Log Masuk dengan Emel <i class=fi-login></i></button>', '<button class="btn primary lg-btn" type="submit">Log Masuk dengan Emel <i class=fi-login></i></button>');
+rep('Sila hubungi pentadbir sistem klinik.</div></div></section>', 'Sila hubungi pentadbir sistem klinik.</div><div class="lg-secure"><i class=fi-shield></i> Sambungan selamat · data klinik anda dilindungi</div></div></section>');
+s = s.replace('</head>', '<style id="mo-login">' +
+ '.login-art .login-hero h1{font-size:clamp(34px,4.2vw,54px);line-height:1.05}' +
+ '.lg-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;margin-bottom:22px}' +
+ '.lg-feat{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:12px;max-width:440px}' +
+ '.lg-feat li{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);backdrop-filter:blur(4px)}' +
+ '.lg-feat i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;font-size:17px;flex:none}' +
+ '.lg-feat span{font-size:13px;color:#d3eff0;line-height:1.35}.lg-feat b{display:block;color:#fff;font-size:14.5px}' +
+ '.login-panel{background:radial-gradient(700px 420px at 100% 0,#e3f3f4 0,transparent 60%),radial-gradient(600px 400px at 0 100%,#eef3f8 0,transparent 55%),var(--surface2)}' +
+ '.login-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:34px 32px 26px;box-shadow:0 22px 60px rgba(18,48,68,.12),0 2px 6px rgba(18,48,68,.04);width:min(420px,100%)}' +
+ '.lg-badge{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#e4f4f5,#d2eced);color:var(--primary);font-size:21px;margin-bottom:16px}' +
+ '.login-box h2{font-size:28px;margin:4px 0 6px}' +
+ '.lg-in{position:relative}.lg-in>i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8ea2ab;font-size:16px;pointer-events:none;z-index:1}' +
+ '.lg-in select,.lg-in input{padding-left:42px!important;height:48px;border-radius:12px;background:var(--surface2)}.lg-in select:focus,.lg-in input:focus{background:var(--surface)}' +
+ '.lg-in .pin-input{letter-spacing:.5em;font-size:20px;font-weight:700;text-align:left}' +
+ '.lg-btn{width:100%;justify-content:center;padding:13px;height:50px;border-radius:12px;font-size:15.5px;margin-top:6px;box-shadow:0 10px 22px rgba(8,127,140,.25)}' +
+ '.lg-secure{display:flex;align-items:center;justify-content:center;gap:7px;font-size:11.5px;color:var(--muted);margin-top:12px}.lg-secure i{color:var(--success)}' +
+ '.lg-mbrand{display:none}' +
+ '@media(max-width:900px){.login-panel{padding:22px 16px;align-items:start}.login-box{padding:26px 22px 22px;margin-top:4vh}' +
+ '.lg-mbrand{display:flex;align-items:center;gap:12px;margin:-26px -22px 22px;padding:18px 22px;border-radius:22px 22px 0 0;background:linear-gradient(145deg,#063d4d,#087f8c 65%,#1aa2a0);color:#fff}' +
+ '.lg-mbrand>i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:19px}.lg-mbrand b{display:block;font-size:18px}.lg-mbrand span{font-size:12px;color:#c9eced}}' +
+ 'body.dark .login-box,[data-theme=dark] .login-box{background:var(--surface)}' +
+ '</style>\n</head>');
 fs.writeFileSync(path.join(__dirname, "app.html"), s);
 console.log("saas/app.html dijana:", (s.length / 1024).toFixed(0) + " KB");
