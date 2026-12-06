@@ -434,7 +434,7 @@ function clinicForm(id, pre = null) {
         const waMsg = [`Salam ${bill.namaAdmin || aNama || "Tuan/Puan"},`, "", `Akaun *MOnitor* untuk *${pub.nama}* telah disediakan.`, "",
           `🔗 *Pautan sistem:*\n${link}`,
           pin ? `\n👤 *Log masuk admin*\nNama: ${aNama}\nPIN sementara: *${pin}*\n_(Anda akan diminta menukar PIN semasa log masuk pertama. Jangan kongsi PIN ini.)_` : null,
-          paidTamat ? `\n✅ *Bayaran ${RM(autoInv.jumlah)} diterima* — terima kasih!${paidRc ? `\nResit: *${paidRc.no}*` : ""}\nLangganan sah hingga *${fmt(paidTamat)}*.\nResit boleh dimuat turun di menu *Langganan* dalam sistem.` : autoInv ? `\n🧾 *Invois ${autoInv.no}*\nJumlah: *${RM(autoInv.jumlah)}* (${autoInv.bulan} bulan)\nTarikh akhir bayaran: ${fmt(toD(autoInv.tarikhAkhir))}\nLihat, bayar & tekan *Saya telah bayar* di menu *Langganan* dalam sistem.` : pub.status === "percubaan" ? `\n🎁 Tempoh percubaan percuma hingga *${fmt(toD(pub.tamat))}*.` : null,
+          paidTamat ? `\n✅ *Bayaran ${RM(autoInv.jumlah)} diterima* — terima kasih!${paidRc ? `\nResit: *${paidRc.no}*` : ""}\nLangganan sah hingga *${fmt(paidTamat)}*.${paidRc?.id ? `\nLihat & muat turun resit:\n${docUrl(cid, paidRc.id)}` : `\nResit boleh dimuat turun di menu *Langganan* dalam sistem.`}` : autoInv ? `\n🧾 *Invois ${autoInv.no}*\nJumlah: *${RM(autoInv.jumlah)}* (${autoInv.bulan} bulan)\nTarikh akhir bayaran: ${fmt(toD(autoInv.tarikhAkhir))}${autoInv.id ? `\nLihat invois:\n${docUrl(cid, autoInv.id)}` : ""}\nSelepas membayar, tekan *Saya telah bayar* di menu *Langganan* dalam sistem.` : pub.status === "percubaan" ? `\n🎁 Tempoh percubaan percuma hingga *${fmt(toD(pub.tamat))}*.` : null,
           "", "Langkah seterusnya: log masuk → tukar PIN → ikut senarai semak *Setup Awal* dalam nota panduan.", "", "Terima kasih."].filter(x => x !== null).join("\n");
         modal("Klinik dicipta <i class='fas fa-check-circle'></i>", `<p><b>${esc(pub.nama)}</b> telah didaftarkan.</p>
          <label>Pautan sistem klinik</label><input value="${esc(link)}" readonly onclick="this.select()">
@@ -551,7 +551,7 @@ function renewForm(id, opt = {}) {
       await batch.commit(); await log(nt0 ? "Sahkan notis bayaran" : "Bayaran & lanjut", `${id} · ${RM(f.jumlah.value)} · ${f.bln.value} bln → ${fmt(nt)}`);
       let rc = null; if (f.resit.checked) { try { rc = await createReceipt(c, { ...pay, id: pref.id }, inv); } catch (e) { toast("Bayaran direkod tetapi resit gagal: " + e.message, "err"); } }
       closeModal(); toast("Bayaran direkod. Langganan dilanjutkan hingga " + fmt(nt) + (rc ? ` · Resit ${rc.no}` : ""), "ok");
-      if (rc) { const tel = phoneWa(b.telefonAdmin); modal("Bayaran disahkan <i class='fas fa-check-circle'></i>", `<p><b>${esc(c.nama)}</b> — ${RM(pay.jumlah)} direkod. Langganan sah hingga <b>${fmt(nt)}</b>.${swap ? ` Pakej ditukar kepada <b>${esc(swap.nama)}</b>.` : ""}</p><div class="note"><i class='fas fa-file-invoice-dollar'></i> Resit <b>${esc(rc.no)}</b> dijana dan boleh dimuat turun oleh admin klinik di halaman Langganan.</div>${tel ? "" : `<div class="note warn small">Tiada no. telefon admin — pilih kenalan dalam WhatsApp.</div>`}`, `<button class="btn" id="rcView"><i class='fas fa-eye'></i> Lihat resit</button><a class="btn pri" id="rcWa" target="_blank" rel="noopener" href="${waDocLink(c, rc)}"><i class='fab fa-whatsapp'></i> Hantar resit melalui WhatsApp</a><button class="btn" id="rcDone">Selesai</button>`); $("#rcView").onclick = () => DOCX.open(rc); $("#rcWa").onclick = () => log("Resit dihantar (WhatsApp)", `${rc.no} · ${c.nama}`); $("#rcDone").onclick = closeModal; }
+      if (rc) { const tel = phoneWa(b.telefonAdmin); modal("Bayaran disahkan <i class='fas fa-check-circle'></i>", `<p><b>${esc(c.nama)}</b> — ${RM(pay.jumlah)} direkod. Langganan sah hingga <b>${fmt(nt)}</b>.${swap ? ` Pakej ditukar kepada <b>${esc(swap.nama)}</b>.` : ""}</p><div class="note"><i class='fas fa-file-invoice-dollar'></i> Resit <b>${esc(rc.no)}</b> dijana dan boleh dimuat turun oleh admin klinik di halaman Langganan.</div>${tel ? "" : `<div class="note warn small">Tiada no. telefon admin — pilih kenalan dalam WhatsApp.</div>`}`, `<button class="btn" id="rcView"><i class='fas fa-eye'></i> Lihat resit</button><a class="btn pri" id="rcWa" target="_blank" rel="noopener" href="${waDocLink(c, rc)}"><i class='fab fa-whatsapp'></i> Hantar resit melalui WhatsApp</a><button class="btn" id="rcDone">Selesai</button>`); $("#rcView").onclick = () => DOCX.open(rc); waDocBtn($("#rcWa"), c, rc); $("#rcDone").onclick = closeModal; }
       await loadAll(); render();
     } catch (e) { toast(e.message, "err"); $("#saveR").disabled = false; } };
 }
@@ -754,18 +754,34 @@ async function autoInvoice(c, pakej, bln, namaAdmin = "") {
   return d;
 }
 /* ============ Fasa 7: WhatsApp invois / peringatan / resit ============ */
+// Pautan terus ke dokumen: sistem klinik buka tab Langganan & papar invois/resit selepas admin log masuk
+const docUrl = (cid, id) => APP_URL + "?k=" + cid + "&go=langganan" + (id ? "&doc=" + id : "");
 const isOverdue = d => d.jenis === "invois" && d.status === "belum_bayar" && toD(d.tarikhAkhir) && toD(d.tarikhAkhir) < new Date();
 function waDocMsg(c, d) {
-  const b = S.billing[c.id] || {}, link = APP_URL + "?k=" + c.id, nm = b.namaAdmin || d.pembeli?.pegawai || "Tuan/Puan";
+  const b = S.billing[c.id] || {}, link = docUrl(c.id, d.id), nm = b.namaAdmin || d.pembeli?.pegawai || "Tuan/Puan";
   const tempoh = d.tempohMula ? `${fmt(toD(d.tempohMula))} – ${fmt(toD(d.tempohTamat))}` : "";
-  if (d.jenis === "resit") return [`Salam ${nm},`, "", `Terima kasih. Bayaran *${RM(d.jumlah)}* untuk *${c.nama}* telah diterima.`, "", `🧾 *Resit ${d.no}*`, d.tarikhBayar ? `Tarikh bayaran: ${fmt(toD(d.tarikhBayar))}` : null, d.rujukan ? `Rujukan: ${d.rujukan}` : null, d.tempohTamat ? `Langganan sah hingga: *${fmt(toD(d.tempohTamat))}*` : null, "", `Resit boleh dilihat & dimuat turun di menu *Langganan*:`, link, "", "Terima kasih atas sokongan anda."].filter(x => x !== null).join("\n");
+  if (d.jenis === "resit") return [`Salam ${nm},`, "", `Terima kasih. Bayaran *${RM(d.jumlah)}* untuk *${c.nama}* telah diterima.`, "", `🧾 *Resit ${d.no}*`, d.tarikhBayar ? `Tarikh bayaran: ${fmt(toD(d.tarikhBayar))}` : null, d.rujukan ? `Rujukan: ${d.rujukan}` : null, d.tempohTamat ? `Langganan sah hingga: *${fmt(toD(d.tempohTamat))}*` : null, "", `Lihat & muat turun resit:`, link, "", "Terima kasih atas sokongan anda."].filter(x => x !== null).join("\n");
   const late = isOverdue(d), biz = S.biz || {};
   return [`Salam ${nm},`, "", late ? `⚠️ *Peringatan:* invois berikut untuk *${c.nama}* telah melepasi tarikh akhir bayaran.` : `Invois langganan *MOnitor* untuk *${c.nama}* telah dikeluarkan.`, "",
     `🧾 *Invois ${d.no}*`, `${d.item?.[0]?.perihal || "Langganan"}`, tempoh ? `Tempoh: ${tempoh}` : null, `Jumlah: *${RM(d.jumlah)}*`, d.tarikhAkhir ? `Tarikh akhir bayaran: *${fmt(toD(d.tarikhAkhir))}*` : null, "",
     biz.bank ? `💳 ${biz.bank} · ${biz.noAkaun} · ${biz.namaAkaun}` : null, biz.duitnowId ? `DuitNow: ${biz.duitnowId}` : null, d.pautanBayar ? `Bayar dalam talian: ${d.pautanBayar}` : null, `Rujukan bayaran: *${d.no}*`, "",
-    `Selepas membayar, tekan *Saya telah bayar* di menu *Langganan*:`, link, "", "Terima kasih."].filter(x => x !== null).join("\n");
+    `Lihat invois:`, link, "", `Selepas membayar, tekan *Saya telah bayar* di menu *Langganan*.`, "", "Terima kasih."].filter(x => x !== null).join("\n");
 }
 const waDocLink = (c, d) => `https://wa.me/${phoneWa((S.billing[c.id] || {}).telefonAdmin)}?text=${encodeURIComponent(waDocMsg(c, d))}`;
+/* Butang WhatsApp invois / resit: ditekan secara manual oleh pemilik, tetapi dihantar melalui Fonnte (Worker) jika tersedia.
+   Jika Worker belum disediakan / tiada no. telefon / gagal → buka wa.me seperti biasa (tekan sekali lagi). */
+function waDocBtn(el, c, d) {
+  if (!el) return; const what = d.jenis === "resit" ? "Resit dihantar" : "Invois dihantar", tel = (S.billing[c.id] || {}).telefonAdmin;
+  el.href = waDocLink(c, d);
+  el.onclick = async e => {
+    if (el.dataset.busy) return e.preventDefault();
+    if (el.dataset.manual || !waAutoOn() || !phoneWa(tel)) { log(what + " (WhatsApp)", `${d.no} · ${c.nama}`); return; }
+    e.preventDefault(); const html = el.innerHTML; el.dataset.busy = 1; el.innerHTML = "<i class='fas fa-spinner fa-spin'></i> Menghantar…";
+    const ok = await waAuto(tel, waDocMsg(c, d), what + " " + d.no); delete el.dataset.busy;
+    if (ok) { el.innerHTML = "<i class='fas fa-check-circle'></i> Dihantar (Fonnte)"; toast(`${d.no} dihantar ke ${tel}`, "ok"); setTimeout(() => { el.innerHTML = html }, 4000); }
+    else { el.dataset.manual = 1; el.innerHTML = html; }
+  };
+}
 
 /* ============ Fasa 6 & 8: permintaan pembaharuan / naik taraf daripada klinik ============ */
 async function loadRequests() {
@@ -818,7 +834,7 @@ function processRequest(r) {
       const tel = phoneWa(b.telefonAdmin);
       modal(up ? "Naik taraf diluluskan <i class='fas fa-check-circle'></i>" : "Invois dijana <i class='fas fa-check-circle'></i>", `<p><b>${esc(c.nama)}</b>${up ? ` kini menggunakan <b>${esc(np.nama)}</b> (hingga ${np.maxMO} MO).` : "."}</p>${inv ? `<div class="note"><i class='fas fa-file-invoice-dollar'></i> Invois <b>${esc(inv.no)}</b> — <b>${RM(inv.jumlah)}</b>. Admin klinik boleh melihat &amp; membayarnya di halaman Langganan.</div>` : `<div class="note">Tiada invois dijana (tanpa caj).</div>`}${tel ? "" : `<div class="note warn small">Tiada no. telefon admin — pilih kenalan dalam WhatsApp.</div>`}`,
         `${inv ? `<button class="btn" id="rqView"><i class='fas fa-eye'></i> Lihat invois</button><a class="btn pri" id="rqWa" target="_blank" rel="noopener" href="${waDocLink(c, inv)}"><i class='fab fa-whatsapp'></i> Hantar invois melalui WhatsApp</a>` : ""}<button class="btn" id="rqDone">Selesai</button>`);
-      if (inv) { $("#rqView").onclick = () => DOCX.open(inv); $("#rqWa").onclick = () => log("Invois dihantar (WhatsApp)", `${inv.no} · ${c.nama}`); }
+      if (inv) { $("#rqView").onclick = () => DOCX.open(inv); waDocBtn($("#rqWa"), c, inv); }
       $("#rqDone").onclick = closeModal;
     } catch (e) { toast(e.message, "err"); $("#rqGo") && ($("#rqGo").disabled = false); } };
 }
@@ -900,7 +916,7 @@ async function pInvois() {
     $("#itab").innerHTML = L.length ? `<div class="tw"><table><thead><tr><th>No.</th><th>Jenis</th><th>Tarikh</th><th>Klinik</th><th>Tempoh</th><th class="num">Jumlah</th><th>Status</th><th></th></tr></thead><tbody>${L.map(d => `<tr><td><b>${esc(d.no)}</b></td><td>${d.jenis === "resit" ? "Resit" : "Invois"}</td><td>${fmt(toD(d.dikeluarkan))}</td><td>${esc(d.pembeli?.nama || d.clinicId)}</td><td class="small">${fmt(toD(d.tempohMula))} – ${fmt(toD(d.tempohTamat))}</td><td class="num">${RM(d.jumlah)}</td><td>${d.jenis === "resit" ? `<span class="badge b-aktif">Resit</span>` : SB[d.status] || esc(d.status)}</td><td><button class="btn sm" data-view="${esc(d.clinicId)}/${esc(d.id)}"><i class='fas fa-eye'></i> Lihat / PDF</button>${d.status !== "batal" ? ` <a class="btn sm" target="_blank" rel="noopener" data-wa="${esc(d.clinicId)}/${esc(d.id)}" title="${d.jenis === "resit" ? "Hantar resit melalui WhatsApp" : "Hantar invois / peringatan bayaran melalui WhatsApp"}"><i class='fab fa-whatsapp'></i> ${d.jenis === "resit" ? "Resit" : isOverdue(d) ? "Peringatan" : "Invois"}</a>` : ""}${d.jenis === "invois" && d.status === "belum_bayar" ? ` <button class="btn sm pri" data-paid="${esc(d.clinicId)}/${esc(d.id)}">Tanda dibayar</button> <button class="btn sm danger" data-void="${esc(d.clinicId)}/${esc(d.id)}">Batal</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Tiada dokumen.</div>`;
     const get = v => { const [c, id] = v.split("/"); return S.invoices.find(d => d.clinicId === c && d.id === id); };
     $$("[data-view]").forEach(b => b.onclick = () => DOCX.open(get(b.dataset.view)));
-    $$("[data-wa]").forEach(b => { const d = get(b.dataset.wa), c = S.clinics.find(x => x.id === d.clinicId) || { id: d.clinicId, nama: d.pembeli?.nama }; b.href = waDocLink(c, d); b.onclick = () => log(d.jenis === "resit" ? "Resit dihantar (WhatsApp)" : "Invois dihantar (WhatsApp)", `${d.no} · ${c.nama}`); });
+    $$("[data-wa]").forEach(b => { const d = get(b.dataset.wa), c = S.clinics.find(x => x.id === d.clinicId) || { id: d.clinicId, nama: d.pembeli?.nama }; waDocBtn(b, c, d); });
     $$("[data-paid]").forEach(b => b.onclick = () => { const d = get(b.dataset.paid); renewForm(d.clinicId, { invoice: d }); });
     $$("[data-void]").forEach(b => b.onclick = async () => { const d = get(b.dataset.void); if (!(await confirmBox(`Batalkan invois <b>${esc(d.no)}</b>?`, "Batalkan"))) return; try { await fb.updateDoc(fb.doc(db, "clinics", d.clinicId, "invoices", d.id), { status: "batal" }); await log("Batal invois", d.no); d.status = "batal"; draw(); } catch (e) { toast(e.message, "err"); } });
   };

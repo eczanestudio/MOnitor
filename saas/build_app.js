@@ -194,5 +194,8 @@ s = s.replace("</head>", "<style id=\"mo-pf\">" +
  "[data-theme=dark] .pf-ic{background-color:#16323a}" +
  ".pf-card .btn.primary{width:100%;justify-content:center;height:46px;border-radius:12px}" +
  "</style>\n" + "</head>");
+
+/* ---- 19. Pautan terus dari WhatsApp: ?go=langganan&doc=<id> → buka tab Langganan & dokumen selepas log masuk ---- */
+rep('state.route=null;route("dashboard");', 'state.route=null;route(new URLSearchParams(location.search).get("go")==="langganan"&&isAdmin()?"langganan":"dashboard");');
 fs.writeFileSync(path.join(__dirname, "app.html"), s);
 console.log("saas/app.html dijana:", (s.length / 1024).toFixed(0) + " KB");
