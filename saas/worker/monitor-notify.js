@@ -12,6 +12,7 @@
 //   POST /notify  {appId}                       — dipanggil daftar.html selepas permohonan disimpan (awam)
 //   POST /config  {idToken, token?, ownerPhone?} — simpan / semak tetapan (pemilik sahaja)
 //   POST /send    {idToken, target, message}     — hantar mesej dari Konsol (pemilik sahaja)
+//   POST /renew   {idToken, cid, col, id}         — notis pembaharuan / bayaran kepada pemilik (admin klinik)
 
 const FS = env => `https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents`;
 
@@ -33,6 +34,7 @@ export default {
       if (path === "/notify") return json(await notify(env, body));
       if (path === "/config") return json(await config(env, body));
       if (path === "/send") return json(await sendOwner(env, body));
+      if (path === "/renew") return json(await renew(env, body));
       return json({ ok: false, error: "laluan" }, 404);
     } catch (e) { return json({ ok: false, error: String(e.message || e) }, e.status || 500); }
   }
@@ -111,4 +113,38 @@ async function notify(env, b) {
   if (owner) { try { await fonnte(env, owner, msgOwner); out.pemilik = true; } catch (e) { out.ralat = out.ralat || e.message; } }
   if (!out.pemohon) await env.CFG.delete("sent:" + id); // benarkan cuba semula jika gagal
   return out;
+}
+
+/* Admin klinik: notis kepada pemilik selepas permintaan pembaharuan / naik taraf / "Saya telah bayar" disimpan.
+   Dokumen dibaca dengan ID token admin itu sendiri — Firestore rules mengesahkan dia admin klinik tersebut.
+   Templat tetap, sekali bagi setiap dokumen, had harian bagi setiap klinik. */
+async function renew(env, b) {
+  const cid = String(b.cid || ""), col = String(b.col || ""), id = String(b.id || "");
+  if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(cid)) throw fail("Kod klinik tidak sah");
+  if (!["requests", "paymentNotices"].includes(col)) throw fail("Jenis tidak sah");
+  if (!/^[A-Za-z0-9]{20}$/.test(id)) throw fail("ID tidak sah");
+  if (!b.idToken || typeof b.idToken !== "string") throw fail("Perlu log masuk", 401);
+  let uid; try { uid = JSON.parse(atob(b.idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).user_id; } catch { throw fail("Token tidak sah", 401); }
+  const sk = `rn:${cid}:${id}`; if (await env.CFG.get(sk)) return { ok: true, sudah: true };
+  const r = await fetch(`${FS(env)}/clinics/${cid}/${col}/${id}`, { headers: { Authorization: "Bearer " + b.idToken } });
+  if (!r.ok) throw fail("Tiada akses / dokumen tidak dijumpai", 403);
+  const f = (await r.json()).fields || {}, g = k => val(f[k]);
+  if (g("uid") !== uid || g("status") !== "menunggu") throw fail("Dokumen tidak sah", 409);
+  const t = Date.parse(g("createdAt") || ""); if (!t || Date.now() - t > 30 * 60e3) throw fail("Dokumen terlalu lama", 409);
+  const owner = await env.CFG.get("ownerPhone"); if (!owner) throw fail("No. pemilik belum disimpan", 503);
+  const day = new Date().toISOString().slice(0, 10), ck = `rnc:${cid}:${day}`, n = Number(await env.CFG.get(ck) || 0);
+  if (n >= 10) throw fail("Had harian dicapai", 429);
+  let klinik = cid; try { const c = await fetch(`${FS(env)}/clinics/${cid}?key=${env.API_KEY}`); if (c.ok) klinik = val(((await c.json()).fields || {}).nama) || cid; } catch {}
+  const pakej = k => ({ p1: "Pakej 1", p2: "Pakej 2", p3: "Pakej 3" }[k] || k || "—");
+  const jenis = g("jenis");
+  const msg = (col === "paymentNotices"
+    ? [`💳 *Notis bayaran MOnitor*`, `Klinik: ${klinik} (${cid})`, `Admin: ${g("nama")}`, `Jumlah: *${money(g("jumlah"))}*`, `Tarikh: ${g("tarikh") || "—"} · ${g("kaedah") || "—"}`,
+       `Rujukan: ${g("rujukan")}`, g("invoiceNo") ? `Invois: ${g("invoiceNo")}` : null, g("catatan") ? `Catatan: ${g("catatan")}` : null, "", "Semak & sahkan di Konsol MOnitor."]
+    : [jenis === "naiktaraf" ? `⬆️ *Permintaan naik taraf MOnitor*` : `🔄 *Permintaan pembaharuan MOnitor*`, `Klinik: ${klinik} (${cid})`, `Admin: ${g("nama")}`,
+       jenis === "naiktaraf" ? `Pakej: ${pakej(g("pakejLama"))} → *${pakej(g("pakej"))}*` : `Pakej: *${pakej(g("pakej"))}* · ${g("tempoh")} bulan`,
+       `Jumlah: *${money(g("jumlah"))}*`, "", "Semak & jana invois di Konsol MOnitor."]).filter(x => x !== null).join("\n");
+  await env.CFG.put(sk, "1", { expirationTtl: 30 * 86400 });
+  await env.CFG.put(ck, String(n + 1), { expirationTtl: 3 * 86400 });
+  try { await fonnte(env, owner, msg); } catch (e) { await env.CFG.delete(sk); throw e; }
+  return { ok: true };
 }
