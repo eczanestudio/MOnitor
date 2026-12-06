@@ -11,10 +11,32 @@
 body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:14.5px}
 button,input,select,textarea{font:inherit}
 .hidden{display:none!important}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.lcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(16,42,51,.1)}
-.lcard h1{margin:0 0 4px;font-size:22px}
-.lcard p{margin:0 0 18px;color:var(--muted)}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(1100px 600px at 10% -10%,#d7f0f2 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#dde9f3 0,transparent 55%),var(--bg)}
+.lwrap{align-self:center;height:max-content;display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:860px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(16,42,51,.16),0 2px 6px rgba(16,42,51,.05)}
+.lside{position:relative;padding:38px 34px;color:#e6f6f7;background:linear-gradient(150deg,#0b7f8a 0%,#0d5e68 45%,#102a33 100%);overflow:hidden}
+.lside:before,.lside:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.06)}
+.lside:before{width:280px;height:280px;right:-90px;top:-90px}.lside:after{width:200px;height:200px;left:-70px;bottom:-80px}
+.lbrand{display:flex;align-items:center;gap:12px;position:relative}
+.lbrand .lg i{width:auto}.lcard h1 .lk i{width:auto}.lbrand .lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:21px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.lbrand b{font-size:24px;color:#fff;letter-spacing:.01em}.lbrand span{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#9fd8dd;margin-top:2px}
+.lside h2{position:relative;margin:34px 0 10px;font-size:21px;line-height:1.35;color:#fff}
+.lside p{position:relative;margin:0 0 22px;color:#bfe3e6;font-size:14px;line-height:1.6}
+.lfeat{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lfeat li{display:flex;gap:11px;align-items:center;font-size:14px;color:#e6f6f7}
+.lfeat li i{width:30px!important;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;font-size:13px;flex:none}
+.lcard{padding:40px 38px;display:flex;flex-direction:column;justify-content:center}
+.lcard h1{margin:0 0 6px;font-size:24px;display:flex;align-items:center;gap:10px}
+.lcard h1 .lk{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#e6f4f5;color:var(--pri);font-size:15px}
+.lcard>p{margin:0 0 24px;color:var(--muted);font-size:14px}
+.lcard label{margin-top:14px}
+.lfield{position:relative}.lfield>i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8aa1ab;font-size:14px;pointer-events:none}
+.lfield input{padding-left:40px;height:46px;border-radius:12px;background:#f8fbfc}.lfield input:focus{background:#fff}
+.lfield .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#8aa1ab;cursor:pointer;width:36px;height:36px;border-radius:9px}.lfield .eye:hover{color:var(--pri);background:#eef6f7}
+.lfield input[name=pw]{padding-right:46px}
+#loginBtn{width:100%;margin-top:22px;height:48px;border-radius:12px;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(11,127,138,.25)}
+.lfoot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.lfoot i{color:var(--ok)}
+@media(max-width:760px){.lwrap{grid-template-columns:1fr;max-width:420px}.lside{padding:26px 24px}.lside h2,.lside p,.lfeat{display:none}.lcard{padding:28px 24px}}
 label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
 input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid #9fd8dd;border-color:var(--pri)}
@@ -84,14 +106,27 @@ legend{font-weight:700;font-size:13px;padding:0 6px}
 </head>
 <body>
 <section id="login">
+ <div class="lwrap">
+ <div class="lside">
+  <div class="lbrand"><div class="lg"><i class="fas fa-calendar-check"></i></div><div><b>MOnitor</b><span>Konsol Pemilik</span></div></div>
+  <h2>Urus semua klinik langganan dari satu tempat.</h2>
+  <p>Permohonan baharu, invois, bayaran dan peringatan — semuanya di hujung jari.</p>
+  <ul class="lfeat">
+   <li><i class="fas fa-clinic-medical"></i>Klinik &amp; langganan</li>
+   <li><i class="fas fa-file-invoice-dollar"></i>Invois, resit &amp; bayaran</li>
+   <li><i class="fab fa-whatsapp"></i>Notis WhatsApp automatik</li>
+  </ul>
+ </div>
  <form class="lcard" id="loginForm">
-  <h1><i class="fas fa-lock"></i> Konsol Pemilik</h1>
-  <p>MOnitor — untuk pemilik sistem sahaja.</p>
-  <label>Emel</label><input name="emel" type="email" required autocomplete="username">
-  <label>Kata laluan</label><input name="pw" type="password" required autocomplete="current-password">
-  <button class="btn pri" style="width:100%;margin-top:16px" id="loginBtn">Log masuk</button>
+  <h1><span class="lk"><i class="fas fa-lock"></i></span>Log masuk</h1>
+  <p>Akses untuk pemilik sistem MOnitor sahaja.</p>
+  <label>Emel</label><div class="lfield"><i class="fas fa-envelope"></i><input name="emel" type="email" required autocomplete="username" placeholder="nama@contoh.com"></div>
+  <label>Kata laluan</label><div class="lfield"><i class="fas fa-key"></i><input name="pw" type="password" required autocomplete="current-password" placeholder="••••••••"><button type="button" class="eye" id="pwEye" title="Tunjuk / sembunyi kata laluan" aria-label="Tunjuk kata laluan"><i class="fas fa-eye"></i></button></div>
+  <button class="btn pri" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Log masuk</button>
   <div class="msg hidden" id="loginMsg"></div>
+  <div class="lfoot"><i class="fas fa-shield-alt"></i>Sambungan selamat · akses terhad kepada akaun pemilik</div>
  </form>
+ </div>
 </section>
 
 <div id="app" class="hidden">
@@ -110,7 +145,7 @@ legend{font-weight:700;font-size:13px;padding:0 6px}
    <button data-p="log"><i class="fas fa-clipboard-list"></i> Log Pemilik</button>
   </nav>
   <div class="who"><div id="whoName"></div><button class="btn sm" id="logout">Log keluar</button></div>
- </aside>
+ </div>
  <main id="main"></main>
 </div>
 <div id="modal" class="hidden"></div>
@@ -209,10 +244,11 @@ async function loadAll() {
 }
 
 /* ============ auth ============ */
-$("#loginForm").onsubmit = async e => { e.preventDefault(); const f = e.target; $("#loginBtn").disabled = true; $("#loginMsg").classList.add("hidden");
+$("#pwEye").onclick = () => { const p = $("#loginForm").pw, show = p.type === "password"; p.type = show ? "text" : "password"; $("#pwEye").innerHTML = `<i class="fas fa-eye${show ? "-slash" : ""}"></i>`; p.focus(); };
+$("#loginForm").onsubmit = async e => { e.preventDefault(); const f = e.target; $("#loginBtn").disabled = true; $("#loginBtn").innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Menyemak…'; $("#loginMsg").classList.add("hidden");
   try { await fb.signInWithEmailAndPassword(auth, f.emel.value.trim(), f.pw.value); }
   catch (err) { $("#loginMsg").textContent = "Log masuk gagal: " + (err.code === "auth/invalid-credential" ? "emel atau kata laluan salah." : err.message); $("#loginMsg").classList.remove("hidden"); }
-  $("#loginBtn").disabled = false; };
+  $("#loginBtn").disabled = false; $("#loginBtn").innerHTML = '<i class="fas fa-sign-in-alt"></i> Log masuk'; };
 $("#logout").onclick = () => fb.signOut(auth);
 fb.onAuthStateChanged(auth, async u => {
   if (!u) { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); S.user = null; return; }
