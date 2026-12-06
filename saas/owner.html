@@ -104,6 +104,42 @@ legend{font-weight:700;font-size:13px;padding:0 6px}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>i.fas,i.fab,i.far{width:1.15em;text-align:center}#nav i{margin-right:6px;opacity:.9}.btn i+*,.btn i{vertical-align:-1px}h3 i,h1 i{margin-right:4px}</style>
 <style>.ezs{font-size:11px;letter-spacing:.04em;opacity:.75;text-align:center}.ezs b{font-weight:800;letter-spacing:.02em}.lez{margin-top:10px;color:var(--muted)}.ez1{color:#0b7f8a;font-weight:800}.ez2{color:#374151;font-weight:800}.mwrap{min-width:0;display:flex;flex-direction:column;min-height:100vh}.mwrap>main{flex:1}.ezf{text-align:center;color:var(--muted);font-size:12.5px;padding:6px 0 26px}.sez{color:#9fc3c9;margin:0 0 10px}</style>
+<style id="own-ui">
+aside{background:linear-gradient(180deg,#0f2b3a 0%,#123a4a 55%,#0d4f5a 100%)}
+#nav button{position:relative;border-radius:12px;transition:background .15s,transform .15s}
+#nav button:hover{transform:translateX(3px)}
+#nav button.on{background:linear-gradient(90deg,rgba(26,162,160,.4),rgba(26,162,160,.14));box-shadow:inset 0 0 0 1px rgba(159,240,224,.2)}
+#nav button.on:before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#5fe0cf}
+main{background:radial-gradient(900px 420px at 100% 0,#e3f3f4 0,transparent 60%)}
+.head h1{letter-spacing:-.01em}
+.card{border-radius:18px;box-shadow:0 10px 30px rgba(18,48,68,.06),0 1px 3px rgba(18,48,68,.04);padding:18px 20px}
+.card>h3{position:relative;padding-left:14px;margin-bottom:12px!important}
+.card>h3:before{content:"";position:absolute;left:0;top:12%;bottom:12%;width:4px;border-radius:4px;background:linear-gradient(180deg,#087f8c,#1aa2a0)}
+.card>h3 i{color:var(--pri)}
+.tw{border-radius:14px;border:1px solid var(--line);overflow:auto}
+.tw thead th{background:#f1f8f9}
+.tw tbody tr{transition:background .12s}.tw tbody tr:hover{background:#f6fbfb}
+.btn{border-radius:11px;transition:transform .15s,box-shadow .15s}.btn:hover{transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,#087f8c,#0b9aa0);box-shadow:0 8px 18px rgba(8,127,140,.22)}
+.dhero{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:0;margin-bottom:18px;border-radius:20px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#063d4d 0%,#087f8c 60%,#1aa2a0 100%);box-shadow:0 18px 40px rgba(8,127,140,.25);position:relative}
+.dhero:after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}
+.dhero>div{padding:22px 24px;position:relative;z-index:1}
+.dhero>div+div{border-left:1px solid rgba(255,255,255,.14)}
+.dhero span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#bfeef0}
+.dhero b{display:block;font-size:28px;margin-top:6px;letter-spacing:-.02em}
+.dh-main b{font-size:36px}.dhero small{color:#bfeef0;font-size:12px}
+.dgrid .ds{position:relative;overflow:hidden;padding:16px 18px;border-radius:16px;box-shadow:0 8px 22px rgba(18,48,68,.05);transition:transform .15s,box-shadow .15s;--a:#087f8c;--b:#1aa2a0}
+.dgrid .ds:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(18,48,68,.09)}
+.dgrid .ds:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--a),var(--b))}
+.dgrid .ds b{font-size:30px;color:var(--a);letter-spacing:-.02em}
+.dsi{position:absolute;right:14px;top:16px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:15px;background:linear-gradient(145deg,var(--a),var(--b));box-shadow:0 6px 14px rgba(18,48,68,.15)}
+.ds.c-ok{--a:#15803d;--b:#22c55e}.ds.c-info{--a:#0369a1;--b:#38bdf8}.ds.c-err{--a:#b91c1c;--b:#f87171}.ds.c-grey{--a:#475569;--b:#94a3b8}.ds.c-pur{--a:#6d28d9;--b:#a78bfa}
+.note.act{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--pri);box-shadow:0 6px 16px rgba(18,48,68,.05)}
+.note.act span{display:flex;align-items:center;gap:10px}
+.dai{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:#e4f4f5;color:var(--pri)}
+.note.act.warn{border-left-color:#d97706}.note.act.warn .dai{background:#fef3c7;color:#b45309}
+.dsi,.dai{width:38px!important;height:38px;text-align:center}.dai{width:34px!important;height:34px}.dgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dgrid .ds span{display:block;padding-right:44px;min-height:30px}@media(max-width:1200px){.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}.ptabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(18,48,68,.04)}.ptabs button{border:0;background:none;padding:8px 14px;border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,color .15s}.ptabs button:hover{background:#f1f8f9;color:var(--ink)}.ptabs button.on{background:linear-gradient(135deg,#087f8c,#0b9aa0);color:#fff;box-shadow:0 6px 14px rgba(8,127,140,.25)}.ptabs .pc{min-width:22px;padding:1px 7px;border-radius:99px;background:#e6f0f2;color:var(--ink);font-size:11.5px;text-align:center}.ptabs button.on .pc{background:rgba(255,255,255,.25);color:#fff}.note.share{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#ecf8f9,#f6fbfc);border:1px solid #cde7ea;line-height:1.55}.shi{width:34px!important;height:34px;flex:none;border-radius:10px;display:grid!important;place-items:center;background:#fff;color:var(--pri);box-shadow:0 4px 10px rgba(8,127,140,.15)}.cn{display:flex;align-items:center;gap:10px}.cav{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(145deg,#087f8c,#1aa2a0);box-shadow:0 4px 10px rgba(8,127,140,.22)}.srch{position:relative}.srch i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#8ea2ab;font-size:13px}.srch input{width:230px;padding-left:34px!important;border-radius:11px}.dd{display:inline-block;min-width:36px;padding:3px 8px;border-radius:99px;font-weight:800;font-size:12.5px;text-align:center;background:#eef2f4}.dd.okd{background:#e7f6ec;color:#15803d}.dd.mo{background:#fef3c7;color:#b45309}.dd.wk{background:#ffedd5;color:#c2410c}.dd.neg{background:#fee2e2;color:#b91c1c}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;box-shadow:0 3px 10px rgba(18,48,68,.04)}.chip i{width:9px!important;height:9px;border-radius:50%;background:var(--a,#087f8c)}.chip b{padding:1px 8px;border-radius:99px;background:#f1f5f7}.chip.c-ok{--a:#16a34a}.chip.c-info{--a:#0284c7}.chip.c-warn{--a:#d97706}.chip.c-err{--a:#dc2626}.chip.c-grey{--a:#64748b}.dgrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.head .tools select,.head select{border-radius:11px}td .btn.sm{margin:2px 0}a.btn{text-decoration:none}.card.tw{overflow:visible;border:1px solid var(--line)}.card.tw table td:last-child{white-space:normal;min-width:150px;max-width:190px}.card.tw table td:last-child .btn{margin:2px 2px 2px 0}.card.tw table td:nth-child(2) code{font-size:11.5px}@media(max-width:700px){.dgrid.g3{grid-template-columns:1fr}.srch input{width:100%}}main input:not([type=checkbox]):not([type=radio]):not([type=file]),main select,main textarea{border-radius:11px;padding:10px 12px;background:#f7fafb;transition:border-color .15s,box-shadow .15s,background .15s}main input:focus,main select:focus,main textarea:focus{outline:0;background:#fff;border-color:var(--pri);box-shadow:0 0 0 4px rgba(11,127,138,.14)}main label{text-transform:uppercase;letter-spacing:.04em;font-size:11px;font-weight:700}main fieldset{border-radius:16px;padding:12px 18px 18px;margin:16px 0;background:#fcfefe;border-color:var(--line)}main legend{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:800;padding:0 8px}main legend:before{content:"";width:4px;height:16px;border-radius:4px;background:linear-gradient(180deg,#087f8c,#1aa2a0)}main input[type=file]::file-selector-button{border:0;background:var(--pri);color:#fff;font-weight:700;padding:8px 14px;border-radius:9px;margin-right:10px;cursor:pointer}main .note{border-radius:14px;border-left:4px solid var(--pri);padding:12px 16px}main .note.warn{border-left-color:#d97706}main .note.err{border-left-color:#dc2626}.links a{border-radius:14px;padding:12px 14px;transition:transform .15s,box-shadow .15s,border-color .15s;background:#fff}.links a:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(18,48,68,.08);border-color:rgba(8,127,140,.4);background:#fff}.links a i{color:var(--pri)}.card table:not(.tw table){width:100%}#lg tbody td:first-child{white-space:nowrap;color:var(--muted);font-size:12.5px}#lg tbody td:nth-child(2) b{display:inline-block;padding:3px 10px;border-radius:99px;background:#e6f4f5;color:var(--pri-d);font-size:12.5px}#ustat .stat,#ustat .card{border-radius:16px}#itab .tw,#ntab .tw,#rqtab .tw{margin-top:4px}@media(max-width:760px){.dhero{grid-template-columns:1fr}.dhero>div+div{border-left:0;border-top:1px solid rgba(255,255,255,.14)}}
+</style>
 </head>
 <body>
 <div id="moSplash" aria-hidden="true"><style>#moSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:linear-gradient(140deg,#063d4d 0%,#087f8c 60%,#1aa2a0 100%);color:#fff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;transition:opacity .5s,visibility .5s}#moSplash.out{opacity:0;visibility:hidden}#moSplash .sp{text-align:center;padding:24px}#moSplash svg{width:84px;height:84px;padding:16px;border-radius:24px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 18px 40px rgba(0,0,0,.18);animation:moPop .8s cubic-bezier(.2,1.4,.4,1) both}#moSplash h1{margin:18px 0 4px;font-size:38px;letter-spacing:.01em;animation:moUp .7s .25s both}#moSplash p{margin:0;color:#bfeef0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;animation:moUp .7s .4s both}#moSplash .sb{margin:8px 0 0;font-size:14px;color:#e6f6f7;animation:moUp .7s .55s both}#moSplash .bar{width:200px;height:4px;margin:28px auto 0;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}#moSplash .bar i{display:block;height:100%;width:0;border-radius:9px;background:#9ff0e0;animation:moBar 3s linear forwards}@keyframes moPop{from{transform:scale(.6);opacity:0}}@keyframes moUp{from{transform:translateY(12px);opacity:0}}@keyframes moBar{to{width:100%}}</style><div class="sp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><h1>MOnitor</h1><p>Sistem pengurusan MO klinik kesihatan di Malaysia</p><div class="sb">Konsol Pemilik</div><div class="bar"><i></i></div></div><script>setTimeout(function(){var e=document.getElementById("moSplash");if(!e)return;e.classList.add("out");setTimeout(function(){e.remove()},600)},3000)</script></div>
@@ -143,7 +179,6 @@ legend{font-weight:700;font-size:13px;padding:0 6px}
    <button data-p="peringatan"><i class="fas fa-bell"></i> Peringatan <span class="nb hidden" id="remBadge">0</span></button>
    <button data-p="servis"><i class="fas fa-chart-line"></i> Penggunaan</button>
    <button data-p="perniagaan"><i class="fas fa-building"></i> Perniagaan</button>
-   <button data-p="migrasi"><i class="fas fa-database"></i> Migrasi Data</button>
    <button data-p="log"><i class="fas fa-clipboard-list"></i> Log Pemilik</button>
   </nav>
   <div class="who"><div id="whoName"></div><button class="btn sm" id="logout">Log keluar</button></div>
@@ -263,7 +298,7 @@ fb.onAuthStateChanged(auth, async u => {
 });
 $$("#nav button").forEach(b => b.onclick = () => { S.page = b.dataset.p; $$("#nav button").forEach(x => x.classList.toggle("on", x === b)); render(); });
 function head(t, sub, tools = "") { return `<div class="head"><div><h1>${t}</h1><p>${sub}</p></div><div class="tools">${tools}</div></div>`; }
-function render() { ({ dash: pDash, permohonan: pPermohonan, klinik: pKlinik, bayaran: pBayaran, peringatan: pPeringatan, invois: pInvois, perniagaan: pPerniagaan, servis: pServis, migrasi: pMigrasi, log: pLog })[S.page](); }
+function render() { ({ dash: pDash, permohonan: pPermohonan, klinik: pKlinik, bayaran: pBayaran, peringatan: pPeringatan, invois: pInvois, perniagaan: pPerniagaan, servis: pServis, log: pLog })[S.page](); }
 
 /* ============ Dashboard ============ */
 function pDash() {
@@ -276,23 +311,23 @@ function pDash() {
   const soon = st.filter(x => { const d = daysTo(toD(x.c.tamat)); return x.s !== "digantung" && d !== null && d <= 30; }).sort((a, b) => toD(a.c.tamat) - toD(b.c.tamat));
   const users = Object.values(S.counts).reduce((a, v) => a + (Number(v) || 0), 0);
   $("#main").innerHTML = head("Dashboard", "Ringkasan semua klinik dan langganan", `<button class="btn" id="reload"><i class='fas fa-sync-alt'></i> Muat semula</button><button class="btn pri" id="addC">+ Tambah klinik</button>`) + `
-  <div class="grid">
-   <div class="stat"><span>Jumlah klinik</span><b>${S.clinics.length}</b></div>
-   <div class="stat"><span>Aktif</span><b style="color:var(--ok)">${n("aktif")}</b></div>
-   <div class="stat"><span>Percubaan</span><b style="color:#0369a1">${n("percubaan")}</b></div>
-   <div class="stat"><span>Tangguh / Tamat</span><b style="color:var(--err)">${n("tangguh")} / ${n("tamat")}</b></div>
-   <div class="stat"><span>Digantung</span><b>${n("digantung")}</b></div>
-   <div class="stat"><span>Pengguna (semua klinik)</span><b>${users}</b></div>
+  <div class="dhero">
+   <div class="dh-main"><span><i class="fas fa-chart-line"></i> Pendapatan bulanan berulang</span><b>${RM(mrr)}</b><small>jumlah harga klinik aktif</small></div>
+   <div class="dh-item"><span>Kutipan bulan ini</span><b>${RM(pMon)}</b></div>
+   <div class="dh-item"><span>Kutipan tahun ${y}</span><b>${RM(pYr)}</b></div>
   </div>
-  <div class="grid">
-   <div class="stat"><span>Pendapatan bulanan berulang</span><b>${RM(mrr)}</b><div class="muted small">jumlah harga klinik aktif</div></div>
-   <div class="stat"><span>Kutipan bulan ini</span><b>${RM(pMon)}</b></div>
-   <div class="stat"><span>Kutipan tahun ${y}</span><b>${RM(pYr)}</b></div>
+  <div class="grid dgrid">
+   <div class="stat ds c-pri"><i class="dsi fas fa-clinic-medical"></i><span>Jumlah klinik</span><b>${S.clinics.length}</b></div>
+   <div class="stat ds c-ok"><i class="dsi fas fa-check-circle"></i><span>Aktif</span><b>${n("aktif")}</b></div>
+   <div class="stat ds c-info"><i class="dsi fas fa-hourglass-half"></i><span>Percubaan</span><b>${n("percubaan")}</b></div>
+   <div class="stat ds c-err"><i class="dsi fas fa-exclamation-triangle"></i><span>Tangguh / Tamat</span><b>${n("tangguh")} / ${n("tamat")}</b></div>
+   <div class="stat ds c-grey"><i class="dsi fas fa-ban"></i><span>Digantung</span><b>${n("digantung")}</b></div>
+   <div class="stat ds c-pur"><i class="dsi fas fa-users"></i><span>Pengguna (semua klinik)</span><b>${users}</b></div>
   </div>
-  ${S.requests.length ? `<div class="note" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><i class='fas fa-redo-alt'></i> <b>${S.requests.length} permintaan pembaharuan / naik taraf</b> daripada klinik menunggu invois.</span><button class="btn sm pri" id="goInv2">Semak</button></div>` : ""}
-  ${S.notices.length ? `<div class="note" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><i class='fas fa-envelope-open-text'></i> <b>${S.notices.length} notis bayaran</b> daripada klinik menunggu pengesahan.</span><button class="btn sm pri" id="goInv">Semak</button></div>` : ""}
-  ${appsNew().length ? `<div class="note" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><i class='fas fa-inbox'></i> <b>${appsNew().length} permohonan klinik baharu</b> menunggu semakan.</span><button class="btn sm pri" id="goApp">Semak</button></div>` : ""}
-  ${dueToday().length ? `<div class="note warn" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><i class='fas fa-bell'></i> <b>${dueToday().length} peringatan langganan</b> perlu dihantar hari ini.</span><button class="btn sm pri" id="goRem">Buka Peringatan</button></div>` : ""}
+  ${S.requests.length ? `<div class="note act"><span><i class="dai fas fa-redo-alt"></i> <b>${S.requests.length} permintaan pembaharuan / naik taraf</b> daripada klinik menunggu invois.</span><button class="btn sm pri" id="goInv2">Semak</button></div>` : ""}
+  ${S.notices.length ? `<div class="note act"><span><i class="dai fas fa-envelope-open-text"></i> <b>${S.notices.length} notis bayaran</b> daripada klinik menunggu pengesahan.</span><button class="btn sm pri" id="goInv">Semak</button></div>` : ""}
+  ${appsNew().length ? `<div class="note act"><span><i class="dai fas fa-inbox"></i> <b>${appsNew().length} permohonan klinik baharu</b> menunggu semakan.</span><button class="btn sm pri" id="goApp">Semak</button></div>` : ""}
+  ${dueToday().length ? `<div class="note act warn"><span><i class="dai fas fa-bell"></i> <b>${dueToday().length} peringatan langganan</b> perlu dihantar hari ini.</span><button class="btn sm pri" id="goRem">Buka Peringatan</button></div>` : ""}
   <div class="card"><h3><i class='fas fa-clock'></i> Perlu tindakan: tamat dalam 30 hari / telah tamat</h3>
    ${soon.length ? `<div class="tw"><table><thead><tr><th>Klinik</th><th>Status</th><th>Tarikh tamat</th><th class="num">Hari</th><th>Harga</th><th></th></tr></thead><tbody>${soon.map(({ c, s }) => { const d = daysTo(toD(c.tamat)); return `<tr><td><b>${esc(c.nama)}</b><div class="muted small">${esc(c.id)}</div></td><td>${badge(s)}</td><td>${fmt(toD(c.tamat))}</td><td class="num" style="color:${d < 0 ? "var(--err)" : d <= 7 ? "var(--warn)" : "inherit"}">${d}</td><td>${RM(S.billing[c.id]?.harga)}</td><td><button class="btn sm pri" data-renew="${esc(c.id)}">Lanjut / bayaran</button> <button class="btn sm" data-remind="${esc(c.id)}"><i class='fab fa-whatsapp'></i> Peringatan WA</button></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty">Tiada langganan yang hampir tamat. <i class='fas fa-thumbs-up'></i></div>`}
   </div>
@@ -322,11 +357,11 @@ function remind(id) {
 
 /* ============ Klinik ============ */
 function pKlinik() {
-  $("#main").innerHTML = head("Klinik & Langganan", "Urus klinik, status, harga dan tarikh tamat", `<input id="q" placeholder="Cari klinik…" style="width:200px"><button class="btn pri" id="addC">+ Tambah klinik</button>`) +
-  `<div class="card"><div class="tw" id="ctab"></div></div>
+  $("#main").innerHTML = head("Klinik & Langganan", "Urus klinik, status, harga dan tarikh tamat", `<div class="srch"><i class="fas fa-search"></i><input id="q" placeholder="Cari klinik…"></div><button class="btn pri" id="addC">+ Tambah klinik</button>`) +
+  `<div class="chips">${[["aktif","Aktif","c-ok"],["percubaan","Percubaan","c-info"],["tangguh","Tempoh tangguh","c-warn"],["tamat","Tamat","c-err"],["digantung","Digantung","c-grey"]].map(([k,l,c]) => `<span class="chip ${c}"><i></i>${l}<b>${S.clinics.filter(x => effStatus(x) === k).length}</b></span>`).join("")}</div><div class="card"><div class="tw" id="ctab"></div></div>
    <div class="note small">Status <b>Tempoh tangguh</b>: langganan sudah tamat tetapi klinik masih boleh guna sepenuhnya selama tempoh tangguh. Selepas itu sistem klinik bertukar ke <b>mod baca sahaja</b> (dikuatkuasa oleh Firestore Rules). <b>Digantung</b>: klinik tidak boleh log masuk langsung.</div>`;
   const draw = () => { const q = ($("#q").value || "").toLowerCase(); const list = S.clinics.filter(c => !q || (c.nama + " " + c.id + " " + (c.negeri || "")).toLowerCase().includes(q));
-    $("#ctab").innerHTML = list.length ? `<table><thead><tr><th>Klinik</th><th>Negeri</th><th>Status</th><th>Tamat</th><th class="num">Hari</th><th>Pelan / harga</th><th class="num">Pengguna</th><th>Tindakan</th></tr></thead><tbody>${list.map(c => { const s = effStatus(c), b = S.billing[c.id] || {}, d = daysTo(toD(c.tamat)); return `<tr><td><b>${esc(c.nama)}</b><div class="muted small">kod: ${esc(c.id)}</div></td><td>${esc(c.negeri || "—")}</td><td>${badge(s)}</td><td>${fmt(toD(c.tamat))}</td><td class="num">${d ?? "—"}</td><td>${esc(b.pelan || "—")}<div class="muted small">${RM(b.harga)}/bln</div></td><td class="num">${S.counts[c.id] ?? "—"}${c.maxMO ? `<span class="muted small"> / ${c.maxMO} MO</span>` : ""}</td><td><button class="btn sm pri" data-renew="${esc(c.id)}">Lanjut</button> <button class="btn sm" data-edit="${esc(c.id)}">Edit</button> <button class="btn sm" data-copy="${esc(c.id)}" title="Salin pautan klinik"><i class='fas fa-link'></i></button> <a class="btn sm" href="${APP_URL}?k=${encodeURIComponent(c.id)}" target="_blank" title="Buka sistem klinik"><i class='fas fa-external-link-alt'></i></a> <button class="btn sm ${c.status === "digantung" ? "" : "danger"}" data-susp="${esc(c.id)}">${c.status === "digantung" ? "Aktifkan" : "Gantung"}</button></td></tr>`; }).join("")}</tbody></table>` : `<div class="empty">Belum ada klinik. Tekan “+ Tambah klinik”.</div>`;
+    $("#ctab").innerHTML = list.length ? `<table><thead><tr><th>Klinik</th><th>Negeri</th><th>Status</th><th>Tamat</th><th class="num">Hari</th><th>Pelan / harga</th><th class="num">Pengguna</th><th>Tindakan</th></tr></thead><tbody>${list.map(c => { const s = effStatus(c), b = S.billing[c.id] || {}, d = daysTo(toD(c.tamat)); return `<tr><td><div class="cn"><span class="cav">${esc(String(c.nama||"?").replace(/^(KK|Klinik Kesihatan)s+/i,"").slice(0,2).toUpperCase())}</span><div><b>${esc(c.nama)}</b><div class="muted small">kod: ${esc(c.id)}</div></div></div></td><td>${esc(c.negeri || "—")}</td><td>${badge(s)}</td><td>${fmt(toD(c.tamat))}</td><td class="num"><span class="dd ${d === null || d === undefined ? "" : d < 0 ? "neg" : d <= 7 ? "wk" : d <= 30 ? "mo" : "okd"}">${d ?? "—"}</span></td><td>${esc(b.pelan || "—")}<div class="muted small">${RM(b.harga)}/bln</div></td><td class="num">${S.counts[c.id] ?? "—"}${c.maxMO ? `<span class="muted small"> / ${c.maxMO} MO</span>` : ""}</td><td><button class="btn sm pri" data-renew="${esc(c.id)}">Lanjut</button> <button class="btn sm" data-edit="${esc(c.id)}">Edit</button> <button class="btn sm" data-copy="${esc(c.id)}" title="Salin pautan klinik"><i class='fas fa-link'></i></button> <a class="btn sm" href="${APP_URL}?k=${encodeURIComponent(c.id)}" target="_blank" title="Buka sistem klinik"><i class='fas fa-external-link-alt'></i></a> <button class="btn sm ${c.status === "digantung" ? "" : "danger"}" data-susp="${esc(c.id)}">${c.status === "digantung" ? "Aktifkan" : "Gantung"}</button></td></tr>`; }).join("")}</tbody></table>` : `<div class="empty">Belum ada klinik. Tekan “+ Tambah klinik”.</div>`;
     bindRow(); };
   $("#q").oninput = draw; $("#addC").onclick = () => clinicForm(); draw();
 }
@@ -356,7 +391,7 @@ function clinicForm(id, pre = null) {
    </fieldset>
    ${P.appId ? `<div class="note">${P.tempoh > 0 ? `Pemohon memilih <b>${esc(planOf(P.bill?.pakej)?.nama || "")}</b> · <b>${P.tempoh} bulan</b> · <b>${RM(planPrice(P.bill?.pakej, P.tempoh))}</b>.<label style="display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink);margin-top:8px"><input type="checkbox" name="autoInv" checked style="width:auto"> Jana invois ${RM(planPrice(P.bill?.pakej, P.tempoh))} secara automatik selepas klinik dicipta</label><div class="muted small">Jumlah dikira semula ikut pakej yang dipilih dalam borang ini. Tarikh tamat = 7 hari (tempoh untuk membayar).</div>${P.prepaid ? `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)"><i class='fas fa-credit-card'></i> Pemohon telah membayar <b>${RM(P.prepaid.jumlah)}</b>${P.prepaid.rujukan ? ` (rujukan ${esc(P.prepaid.rujukan)})` : ""} · <a href="${esc(P.prepaid.bukti)}" target="_blank" rel="noopener">lihat resit</a><label style="display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink);margin-top:6px"><input type="checkbox" name="prepaidOk" checked style="width:auto"> Bayaran telah disemak &amp; diterima — sahkan bayaran &amp; jana resit</label><div class="muted small">Langganan bermula hari ini selama ${P.tempoh} bulan. Invois ditanda dibayar dan resit dijana serta-merta.</div></div>` : ""}` : `Pemohon memilih <b>percubaan percuma</b>. Tiada invois dijana sekarang.`}</div>` : ""}
    ${c ? "" : `<fieldset><legend>Admin pertama klinik</legend>
-    <label style="display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink)"><input type="checkbox" name="noAdmin" style="width:auto"> Jangan cipta admin (klinik sedia ada yang akan dipindahkan melalui Migrasi Data)</label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink)"><input type="checkbox" name="noAdmin" style="width:auto"> Jangan cipta admin sekarang (boleh ditambah kemudian)</label>
     <div id="adminFields"><div class="row2"><div><label>Nama admin *</label><input name="aNama" placeholder="Dr. …" value="${esc(P.aNama || "")}"></div><div><label>Emel admin *</label><input name="aEmel" type="email" value="${esc(P.aEmel || "")}"></div></div>
     <div class="muted small" style="margin-top:6px">PIN awal 6 digit akan dijana secara rawak dan dipaparkan <b>sekali sahaja</b>.</div></div>
    </fieldset>`}
@@ -404,7 +439,7 @@ function clinicForm(id, pre = null) {
         modal("Klinik dicipta <i class='fas fa-check-circle'></i>", `<p><b>${esc(pub.nama)}</b> telah didaftarkan.</p>
          <label>Pautan sistem klinik</label><input value="${esc(link)}" readonly onclick="this.select()">
          ${paidTamat ? `<div class="note"><i class='fas fa-check-circle'></i> Bayaran <b>${RM(autoInv.jumlah)}</b> disahkan${paidRc ? ` · resit <b>${esc(paidRc.no)}</b> dijana` : ""}. Langganan sah hingga <b>${fmt(paidTamat)}</b>.</div>` : autoInv ? `<div class="note"><i class='fas fa-file-invoice-dollar'></i> Invois <b>${esc(autoInv.no)}</b> — <b>${RM(autoInv.jumlah)}</b> (${autoInv.bulan} bulan) telah dijana. Admin klinik boleh melihat &amp; membayarnya di halaman <b>Langganan</b>.</div>` : ""}
-         ${pin ? `<div class="note err"><b>PIN awal admin — dipaparkan sekali sahaja.</b><br>Admin: ${esc(f.aEmel.value.trim())}<div class="pin" style="margin-top:6px">${pin}</div>Berikan kepada admin secara peribadi. Admin akan diminta menukar PIN semasa log masuk pertama.</div>` : `<div class="note warn">Tiada admin dicipta. Gunakan <b>Migrasi Data</b> untuk memindahkan data klinik sedia ada.</div>`}`,
+         ${pin ? `<div class="note err"><b>PIN awal admin — dipaparkan sekali sahaja.</b><br>Admin: ${esc(f.aEmel.value.trim())}<div class="pin" style="margin-top:6px">${pin}</div>Berikan kepada admin secara peribadi. Admin akan diminta menukar PIN semasa log masuk pertama.</div>` : `<div class="note warn">Tiada admin dicipta.</div>`}`,
          `${waTel ? "" : `<span class="muted small" style="margin-right:auto">Tiada no. telefon admin — pilih kenalan dalam WhatsApp.</span>`}<a class="btn pri" id="waSend" target="_blank" rel="noopener" href="https://wa.me/${waTel}?text=${encodeURIComponent(waMsg)}"><i class='fab fa-whatsapp'></i> Hantar kepada admin melalui WhatsApp</a><button class="btn" data-x3>Selesai</button>`);
         $("#waSend").onclick = () => { waSent = true; log("Maklumat akaun dihantar (WhatsApp)", cid); };
         if (waTel && waAutoOn()) { $("#waSend").insertAdjacentHTML("beforebegin", `<span class="muted small" id="waAutoSt" style="margin-right:auto"><i class='fas fa-hourglass-half'></i> Menghantar WhatsApp automatik…</span>`);
@@ -435,11 +470,11 @@ function pPermohonan() {
   const cnt = k => k === "semua" ? S.apps.length : S.apps.filter(a => a.status === k).length;
   const list = S.apps.filter(a => S.appTab === "semua" || a.status === S.appTab);
   $("#main").innerHTML = head("Permohonan klinik", "Klinik baharu yang mendaftar melalui halaman awam", `<button class="btn" id="cpDaftar"><i class='fas fa-link'></i> Salin pautan pendaftaran</button><a class="btn" href="${DAFTAR_URL}" target="_blank"><i class='fas fa-external-link-alt'></i> Buka halaman</a><button class="btn" id="reloadA"><i class='fas fa-sync-alt'></i> Muat semula</button>`) + `
-  <div class="note">Kongsi pautan <b>${esc(DAFTAR_URL)}</b> kepada bakal pelanggan. Permohonan baharu muncul di sini. <b>Luluskan</b> membuka borang “Tambah klinik” yang sudah diisi — semak, kemudian cipta klinik &amp; admin pertama.</div>
-  <div class="tools" style="margin-bottom:12px">${tabs.map(k => `<button class="btn sm ${S.appTab === k ? "pri" : ""}" data-tab="${k}">${k === "semua" ? "Semua" : APP_ST[k]} (${cnt(k)})</button>`).join("")}</div>
+  <div class="note share"><i class="fas fa-share-alt shi"></i><div>Kongsi pautan <b>${esc(DAFTAR_URL)}</b> kepada bakal pelanggan. Permohonan baharu muncul di sini. <b>Luluskan</b> membuka borang “Tambah klinik” yang sudah diisi — semak, kemudian cipta klinik &amp; admin pertama.</div></div>
+  <div class="ptabs">${tabs.map(k => `<button class="${S.appTab === k ? "on" : ""}" data-tab="${k}">${k === "semua" ? "Semua" : APP_ST[k]} <span class="pc">${cnt(k)}</span></button>`).join("")}</div>
   <div class="card tw">${list.length ? `<table><thead><tr><th>Diterima</th><th>Rujukan</th><th>Klinik</th><th>Pemohon</th><th class="num">MO</th><th>Pakej / tempoh</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>${list.map(a => `<tr>
     <td>${fmt(toD(a.createdAt))}</td><td><code>${refOf(a)}</code></td>
-    <td><b>${esc(a.namaKlinik)}</b><div class="muted small">${esc(a.negeri)}${a.kod ? " · kod: " + esc(a.kod) : ""}</div></td>
+    <td><div class="cn"><span class="cav">${esc(String(a.namaKlinik||"?").replace(/^(KK|Klinik Kesihatan)s+/i,"").slice(0,2).toUpperCase())}</span><div><b>${esc(a.namaKlinik)}</b><div class="muted small">${esc(a.negeri)}${a.kod ? " · kod: " + esc(a.kod) : ""}</div></div></div></td>
     <td>${esc(a.nama)}<div class="muted small">${esc(a.emel)} · ${esc(a.telefon)}</div></td>
     <td class="num">${Number(a.bilMO) || "—"}</td><td>${esc(planOf(a.pakej)?.nama || "—")}<div class="muted small">${Number(a.tempoh) > 0 ? `${a.tempoh} bulan · ${RM(planPrice(a.pakej, Number(a.tempoh)))}` : a.jenis === "langganan" ? "Langganan" : "Percubaan percuma"}</div></td>
     <td>${appBadgeHtml(a.status)}${a.bukti ? `<div class="small" style="color:var(--ok);font-weight:600"><i class='fas fa-credit-card'></i> Dibayar ${RM(a.jumlah)}</div>` : ""}${a.clinicId ? `<div class="muted small">→ ${esc(a.clinicId)}</div>` : ""}</td>
@@ -527,11 +562,11 @@ function payTable(list) {
 }
 function pBayaran() {
   const years = [...new Set(S.payments.map(p => toD(p.tarikh)?.getFullYear()).filter(Boolean))].sort((a, b) => b - a); const y0 = new Date().getFullYear(); if (!years.includes(y0)) years.unshift(y0);
-  $("#main").innerHTML = head("Bayaran", "Rekod semua bayaran langganan", `<select id="fy" style="width:auto">${years.map(y => `<option>${y}</option>`).join("")}</select><select id="fm" style="width:auto"><option value="">Semua bulan</option>${["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"].map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select><select id="fc" style="width:auto"><option value="">Semua klinik</option>${S.clinics.map(c => `<option value="${esc(c.id)}">${esc(c.nama)}</option>`).join("")}</select><button class="btn" id="csv"><i class='fas fa-download'></i> CSV</button>`) + `<div class="grid" id="psum"></div><div class="card" id="plist"></div>`;
+  $("#main").innerHTML = head("Bayaran", "Rekod semua bayaran langganan", `<select id="fy" style="width:auto">${years.map(y => `<option>${y}</option>`).join("")}</select><select id="fm" style="width:auto"><option value="">Semua bulan</option>${["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"].map((m, i) => `<option value="${i}">${m}</option>`).join("")}</select><select id="fc" style="width:auto"><option value="">Semua klinik</option>${S.clinics.map(c => `<option value="${esc(c.id)}">${esc(c.nama)}</option>`).join("")}</select><button class="btn" id="csv"><i class='fas fa-download'></i> CSV</button>`) + `<div class="grid dgrid g3" id="psum"></div><div class="card"><h3><i class="fas fa-list"></i> Senarai bayaran</h3><div id="plist"></div></div>`;
   const draw = () => { const y = Number($("#fy").value), m = $("#fm").value, cid = $("#fc").value;
     const L = S.payments.filter(p => { const d = toD(p.tarikh); return d && d.getFullYear() === y && (m === "" || d.getMonth() === Number(m)) && (!cid || p.clinicId === cid); });
     const tot = L.reduce((a, p) => a + Number(p.jumlah || 0), 0);
-    $("#psum").innerHTML = `<div class="stat"><span>Jumlah kutipan</span><b>${RM(tot)}</b></div><div class="stat"><span>Bil. bayaran</span><b>${L.length}</b></div>`;
+    $("#psum").innerHTML = `<div class="stat ds c-pri"><i class="dsi fas fa-coins"></i><span>Jumlah kutipan</span><b>${RM(tot)}</b></div><div class="stat ds c-info"><i class="dsi fas fa-receipt"></i><span>Bil. bayaran</span><b>${L.length}</b></div><div class="stat ds c-ok"><i class="dsi fas fa-calculator"></i><span>Purata setiap bayaran</span><b>${RM(L.length ? tot / L.length : 0)}</b></div>`;
     $("#plist").innerHTML = payTable(L); S._pl = L; };
   ["fy", "fm", "fc"].forEach(i => $("#" + i).onchange = draw); draw();
   $("#csv").onclick = () => { const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`; const rows = [["Tarikh","Kod klinik","Klinik","Jumlah (RM)","Bulan","Kaedah","Rujukan","Catatan","Tamat baharu"], ...S._pl.map(p => [iso(toD(p.tarikh)), p.clinicId, p.namaKlinik, Number(p.jumlah || 0).toFixed(2), p.bulan, p.kaedah, p.rujukan, p.catatan, toD(p.tamatBaharu) ? iso(toD(p.tamatBaharu)) : ""])];
@@ -909,34 +944,6 @@ function pPerniagaan() {
     $("#fnSave").disabled = false; };
   $("#fnTest").onclick = async () => { const tel = $("#bf").telefon.value.trim(); if (!tel) return toast("Isi Telefon dahulu", "err");
     try { await workerCall("/send", { target: tel, message: "✅ Ujian MOnitor: sambungan WhatsApp automatik berfungsi." }); toast("Mesej ujian dihantar ke " + tel, "ok"); } catch (e) { toast(e.message, "err"); } };
-}
-
-/* ============ Migrasi ============ */
-const MIG_COLS = ["users","userPrivate","loginDirectory","dutyTypes","holidays","settings","schedules","scheduleBackups","leaves","leaveSlots","swaps","announcements","waOutbox","auditLog"];
-function pMigrasi() {
-  $("#main").innerHTML = head("Migrasi Data", "Salin data sistem lama (root) ke dalam satu klinik") + `
-  <div class="card">
-   <div class="note">Untuk memindahkan klinik sedia ada (contoh KK Gopeng yang menggunakan <code>index.html</code>) ke sistem multi-klinik:<ol style="margin:6px 0 0;padding-left:20px"><li>Tambah klinik dengan pilihan <b>“Jangan cipta admin”</b>.</li><li>Pilih klinik itu di bawah dan tekan <b>Mula migrasi</b>.</li><li>Data asal di root <b>tidak dipadam</b> — sistem lama terus berfungsi sehingga anda bersedia bertukar pautan.</li><li>Pengguna log masuk dengan PIN yang sama melalui pautan <code>app.html?k=kod</code>.</li></ol></div>
-   <label>Klinik sasaran</label><select id="mt" style="max-width:360px">${S.clinics.map(c => `<option value="${esc(c.id)}">${esc(c.nama)} (${esc(c.id)})</option>`).join("")}</select>
-   <label style="display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink)"><input type="checkbox" id="mDry" checked style="width:auto"> Kira sahaja dahulu (tiada data ditulis)</label>
-   <div style="margin-top:12px"><button class="btn pri" id="mGo" ${S.clinics.length ? "" : "disabled"}>Mula migrasi</button></div>
-   <div class="prog hidden" id="mp"><i></i></div><pre id="mlog" class="small" style="white-space:pre-wrap;background:#f6f9fa;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:320px;overflow:auto" hidden></pre>
-  </div>`;
-  $("#mGo").onclick = async () => {
-    const cid = $("#mt").value, dry = $("#mDry").checked, out = $("#mlog"), bar = $("#mp"); out.hidden = false; out.textContent = ""; bar.classList.remove("hidden");
-    const w = t => { out.textContent += t + "\n"; out.scrollTop = 1e9; };
-    if (!dry) { const ex = await fb.getCountFromServer(fb.collection(db, "clinics", cid, "users")); if (ex.data().count > 0 && !(await confirmBox(`Klinik <b>${esc(cid)}</b> sudah mempunyai ${ex.data().count} pengguna. Dokumen dengan ID sama akan ditimpa. Teruskan?`, "Teruskan"))) return;
-      if (!(await confirmBox(`Salin semua data root ke <b>clinics/${esc(cid)}</b>?`, "Mula"))) return; }
-    $("#mGo").disabled = true; let total = 0;
-    try {
-      for (let i = 0; i < MIG_COLS.length; i++) { const col = MIG_COLS[i]; const snap = await fb.getDocs(fb.collection(db, col)); w(`${col}: ${snap.size} dokumen${dry ? "" : " → menyalin…"}`); total += snap.size;
-        if (!dry) { for (let j = 0; j < snap.docs.length; j += 400) { const batch = fb.writeBatch(db); snap.docs.slice(j, j + 400).forEach(d => batch.set(fb.doc(db, "clinics", cid, col, d.id), d.data())); await batch.commit(); } }
-        bar.firstElementChild.style.width = (100 * (i + 1) / MIG_COLS.length) + "%"; }
-      w(`\n${dry ? "Kiraan selesai" : "Migrasi selesai"}: ${total} dokumen.`);
-      if (!dry) { await log("Migrasi data", `${total} dokumen → ${cid}`); w(`Pautan baharu: ${APP_URL}?k=${cid}`); }
-    } catch (e) { w("Ralat: " + e.message); }
-    $("#mGo").disabled = false;
-  };
 }
 
 /* ============ Log ============ */
