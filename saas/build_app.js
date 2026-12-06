@@ -175,5 +175,24 @@ s = s.replace("</head>", "<style id=\"mo-au\">" +
  "[data-theme=dark] .au-g{background:#123527;color:#6ee7a8}[data-theme=dark] .au-r{background:#3b1717;color:#fca5a5}[data-theme=dark] .au-b{background:#152a47;color:#93c5fd}[data-theme=dark] .au-o{background:#3a2a12;color:#fdba74}[data-theme=dark] .au-a.au-n{background:#262f38;color:#cbd5e1}" +
  ".au-d{color:var(--muted);font-size:13px;max-width:420px}" +
  "</style>\n" + "</head>");
+
+/* ---- 18. Profil: kad identiti, ikon seksyen ---- */
+rep('${pageHead("Profil","Maklumat akaun dan keselamatan.")}<div class="grid two-col"><section class="card"><h2>Maklumat Profil</h2>', '${pageHead("Profil","Maklumat akaun dan keselamatan.")}<section class="pf-hero"><div class="pf-av">${esc(String(state.profile?.nama||"?").split(" ").filter(w=>w&&!/^(dr|dato)[.]?$/i.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase())}</div><div class="pf-id"><h2>${esc(state.profile?.nama||"")}</h2><div class="pf-chips"><span class="pf-role">${state.role==="admin"?"Pentadbir":"Pegawai Perubatan"}</span><span class="pf-em">${esc(state.profile?.emel||state.user?.email||"")}</span></div></div><div class="pf-sec ${state.profile?.pinSet===true?"ok":"warn"}">${state.profile?.pinSet===true?"PIN peribadi aktif":"PIN belum ditetapkan"}</div></section><div class="grid two-col pf-grid"><section class="card pf-card"><h2 class="pf-h"><span class="pf-ic pf-u"></span>Maklumat Profil</h2>');
+rep('<section class="card"><h2>Tukar PIN</h2>', '<section class="card pf-card"><h2 class="pf-h"><span class="pf-ic pf-l"></span>Tukar PIN</h2>');
+s = s.replace("</head>", "<style id=\"mo-pf\">" +
+ ".pf-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:26px 28px;margin-bottom:20px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#063d4d,#087f8c 60%,#1aa2a0);box-shadow:0 18px 40px rgba(8,127,140,.22)}" +
+ ".pf-hero:after{content:\"\";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}" +
+ ".pf-av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:26px;font-weight:800;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}" +
+ ".pf-id{flex:1;min-width:200px;position:relative;z-index:1}.pf-id h2{margin:0 0 8px!important;color:#fff!important;font-size:22px;padding:0!important}.pf-id h2:before{display:none!important}" +
+ ".pf-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pf-chips span{font-size:12.5px;color:#d3eff0}" +
+ ".pf-role{background:rgba(255,255,255,.18);color:#fff!important;font-weight:700;padding:4px 11px;border-radius:999px}" +
+ ".pf-sec{position:relative;z-index:1;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.14)}.pf-sec:before{content:\"\";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:#4ade80}.pf-sec.warn:before{background:#fbbf24}" +
+ ".pf-grid{align-items:start}.pf-card{border-radius:18px!important}" +
+ ".pf-h{display:flex!important;align-items:center;gap:10px;padding-left:0!important}.pf-h:before{display:none!important}" +
+ ".pf-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:linear-gradient(145deg,#e4f4f5,#d2eced);flex:none}" +
+ ".pf-u{background:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23087f8c%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%278%27 r=%274%27/%3E%3Cpath d=%27M4 21c0-4 4-6 8-6s8 2 8 6%27/%3E%3C/svg%3E\") center/18px no-repeat,linear-gradient(145deg,#e4f4f5,#d2eced)}.pf-l{background:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23087f8c%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%275%27 y=%2711%27 width=%2714%27 height=%2710%27 rx=%272%27/%3E%3Cpath d=%27M8 11V7a4 4 0 0 1 8 0v4%27/%3E%3C/svg%3E\") center/18px no-repeat,linear-gradient(145deg,#e4f4f5,#d2eced)}" +
+ "[data-theme=dark] .pf-ic{background-color:#16323a}" +
+ ".pf-card .btn.primary{width:100%;justify-content:center;height:46px;border-radius:12px}" +
+ "</style>\n" + "</head>");
 fs.writeFileSync(path.join(__dirname, "app.html"), s);
 console.log("saas/app.html dijana:", (s.length / 1024).toFixed(0) + " KB");
