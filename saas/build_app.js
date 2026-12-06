@@ -55,7 +55,7 @@ rep('auth = fb.getAuth(app); db = fb.getFirestore(app);',
   fb.doc=(b,...p)=>b===db?_doc(db,"clinics",CID||"_tiada",...p):_doc(b,...p);
   fb.collection=(b,...p)=>b===db?_col(db,"clinics",CID||"_tiada",...p):_col(b,...p);
   if(CLOCK==="tamat"||CLOCK==="digantung"||CLOCK==="tiada"){const no=()=>{throw new Error(LOCK_MSG[CLOCK])};
-   for(const k of ["setDoc","updateDoc","addDoc","deleteDoc","runTransaction","createUserWithEmailAndPassword"]){const f=fb[k];fb[k]=(...a)=>{const p=String(a[0]?.path||a[0]?.col||"");if(CLOCK==="tamat"&&(k==="addDoc"||k==="setDoc")&&p.split("/").includes("paymentNotices"))return f(...a);return Promise.reject(new Error(LOCK_MSG[CLOCK]))}}
+   for(const k of ["setDoc","updateDoc","addDoc","deleteDoc","runTransaction","createUserWithEmailAndPassword"]){const f=fb[k];fb[k]=(...a)=>{const p=String(a[0]?.path||a[0]?.col||"");const sg=p.split("/");if(CLOCK==="tamat"&&(((k==="addDoc"||k==="setDoc")&&sg.includes("paymentNotices"))||((k==="addDoc"||k==="updateDoc")&&sg.includes("requests"))))return f(...a);return Promise.reject(new Error(LOCK_MSG[CLOCK]))}}
    const wb=fb.writeBatch;fb.writeBatch=(...a)=>{const b=wb(...a);b.commit=()=>Promise.reject(new Error(LOCK_MSG[CLOCK]));return b}}`);
 
 /* ---- 4b. Sesi tamat semasa tukar PIN: elak ralat "auth of null" ---- */
