@@ -78,11 +78,9 @@ GitHub Pages menyokong domain sendiri secara percuma (dengan HTTPS automatik).
 Jalankan sendiri (skrip memerlukan log masuk pemilik; jangan simpan kata laluan dalam fail):
 
 ```powershell
-cd "saas/tools"
-$env:BERSIH_EMAIL="emel-pemilik"; $env:BERSIH_PASS="kata-laluan"
-node bersih_data_ujian.mjs                          # pratonton klinik yang nama/kodnya mengandungi ujian/test/simulasi/demo
-node bersih_data_ujian.mjs kk-titi-ujian ujian-simulasi --padam   # padam kekal
-Remove-Item Env:BERSIH_PASS
+node saas/tools/bersih_data_ujian.mjs --senarai                          # semua klinik
+node saas/tools/bersih_data_ujian.mjs kk-titi-ujian kk-titi-ujian2           # pratonton
+node saas/tools/bersih_data_ujian.mjs kk-titi-ujian kk-titi-ujian2 --padam   # padam kekal
 ```
 
 Skrip memadam `clinics/{kod}` beserta subkoleksi yang dibenarkan rules, `billing/{kod}` dan permohonan berkaitan. Yang dilindungi rules (cth. `auditLog`, `waOutbox`, `scheduleBackups`, rekod `payments`/`ownerLog`) disenaraikan untuk dipadam di Firebase Console jika perlu. Akaun Firebase Auth juga disenaraikan.
