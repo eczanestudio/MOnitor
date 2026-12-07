@@ -19,10 +19,15 @@
 //   POST /otp     {telefon}                       — hantar kod OTP percubaan (awam, terhad)
 //   POST /otpv    {telefon, kod}                  — sahkan OTP → tiket (awam, terhad)
 //   POST /trial   {appId, ticket}                 — cipta klinik percubaan + admin secara automatik (awam, perlu tiket OTP)
+//   POST /remind  {idToken, dry?}                 — senarai / hantar peringatan tamat langganan (pemilik sahaja; dry:true = pratonton)
+//   Cron (scheduled) — peringatan automatik setiap pagi jika REMIND = 1 (Settings → Triggers → Cron: "0 1 * * *" = 9:00 pagi MYT)
+//
+// Pilihan tambahan: REMIND = 1 (hidupkan peringatan), TURNSTILE_SECRET (rahsia Turnstile untuk /otp), APP_URL, GUIDE_URL
 
 const FS = env => `https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents`;
 
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(runReminders(env).catch(e => console.error("remind", e))); },
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -45,7 +50,8 @@ export default {
       if (path === "/nstatus") return json(await nstatus(env, body));
       if (path === "/resend") return json(await resend(env, body));
       if (path === "/device") return json(await device(env, body));
-      if (path === "/otp") return json(await otpSend(env, body));
+      if (path === "/otp") return json(await otpSend(env, { ...body, _ip: req.headers.get("CF-Connecting-IP") || "" }));
+      if (path === "/remind") return json(await remindRoute(env, body));
       if (path === "/otpv") return json(await otpVerify(env, body));
       if (path === "/trial") return json(await trial(env, body));
       return json({ ok: false, error: "laluan" }, 404);
@@ -242,6 +248,7 @@ async function workerToken(env) {
 /* 1. Hantar kod OTP ke WhatsApp pemohon */
 async function otpSend(env, b) {
   if (!(await autoTrialOn(env))) throw fail("Kelulusan automatik tidak diaktifkan", 403);
+  await turnstileOk(env, b.ts, b._ip);
   const tel = phoneWa(b.telefon); if (!/^60\d{8,11}$/.test(tel)) throw fail("No. telefon tidak sah");
   if (await env.CFG.get("trial:t:" + tel)) throw fail("Nombor ini sudah pernah menggunakan percubaan percuma.", 409);
   if (Number(await env.CFG.get("otph:" + tel) || 0) >= 3) throw fail("Terlalu banyak permintaan kod. Cuba lagi selepas 1 jam.", 429);
@@ -331,4 +338,76 @@ async function trial(env, b) {
   const owner = await env.CFG.get("ownerPhone");
   if (owner) { try { await fonnte(env, owner, [`🎁 *Percubaan diluluskan automatik*`, `Klinik: ${g("namaKlinik")} (${g("negeri")})`, `Kod: ${cid}`, `Admin: ${nama} · ${g("telefon")}`, `Pakej: ${pk.nama} · hingga ${fmtD(tamat)}`, sent ? "Pautan & PIN telah dihantar kepada admin." : "⚠️ Mesej kepada admin GAGAL — hantar manual dari Konsol."].join("\n")); } catch {} }
   return { ok: true, clinicId: cid, link, dihantar: sent, tamat: tamat.toISOString() };
+}
+
+/* ================= Peringatan automatik (Cloudflare Cron) =================
+   Setiap pagi Worker menyemak tarikh tamat semua klinik dan menghantar peringatan WhatsApp (Fonnte) kepada admin klinik.
+   Hidupkan: Cron Trigger "0 1 * * *" (9:00 pagi MYT) + pembolehubah REMIND = 1. Uji tanpa menghantar: POST /remind {idToken, dry:true}.
+   Jadual:  percubaan → 1 hari sebelum & hari tamat;  berbayar → 7 hari & 1 hari sebelum;  semua → hari pertama selepas tamat (tempoh tangguh). */
+const MYT = 8 * 3600e3;
+const dayMYT = t => Math.floor((t + MYT) / 864e5);
+function remindKind(status, d) {
+  if (status === "digantung") return null;
+  if (status === "percubaan") return d === 1 ? "t1" : d === 0 ? "t0" : d === -1 ? "g1" : null;
+  return d === 7 ? "p7" : d === 1 ? "p1" : d === -1 ? "g1" : null;
+}
+async function fsList(env, H, col) {
+  const out = []; let pt = "";
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(`${FS(env)}/${col}?pageSize=300${pt ? "&pageToken=" + pt : ""}`, { headers: H });
+    if (!r.ok) throw fail(`Baca ${col} gagal: ${r.status}`, 502);
+    const j = await r.json(); for (const d of j.documents || []) out.push({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, dec(v)])) });
+    if (!j.nextPageToken) break; pt = j.nextPageToken;
+  }
+  return out;
+}
+function remindMsg(kind, c, b, link) {
+  const nm = b.namaAdmin || "Tuan/Puan", kl = c.nama || c.id;
+  const tgl = new Date(Date.parse(c.tamat)).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+  const L = `\n\n🔗 *Halaman Langganan:*\n${link}`;
+  if (kind === "t1") return `Salam ${nm} 👋\n\nTempoh percubaan *MOnitor* untuk *${kl}* akan tamat *esok (${tgl})*.\n\nUntuk terus menggunakan sistem tanpa gangguan, pilih pakej dan tempoh langganan di halaman Langganan.${L}`;
+  if (kind === "t0") return `Salam ${nm} 👋\n\nTempoh percubaan *MOnitor* untuk *${kl}* tamat *hari ini (${tgl})*.\n\nSila pilih pakej langganan supaya jadual, cuti dan makluman MO boleh terus digunakan.${L}`;
+  if (kind === "p7") return `Salam ${nm} 👋\n\nLangganan *MOnitor* untuk *${kl}* akan tamat dalam *7 hari (${tgl})*.\n\nAnda boleh memperbaharui langganan sekarang di halaman Langganan.${L}`;
+  if (kind === "p1") return `Salam ${nm} 👋\n\nPeringatan: langganan *MOnitor* untuk *${kl}* akan tamat *esok (${tgl})*.\n\nJika sudah membayar, sila tekan *Saya telah bayar* di halaman Langganan.${L}`;
+  return `Salam ${nm},\n\nLangganan *MOnitor* untuk *${kl}* telah tamat pada *${tgl}*. Sistem masih boleh digunakan sepenuhnya dalam *tempoh tangguh ${Number(c.tangguhHari ?? 3)} hari*, selepas itu ia bertukar ke mod baca sahaja.\n\nSila perbaharui langganan untuk mengelakkan gangguan.${L}`;
+}
+const KIND_LBL = { t1: "Percubaan tamat esok", t0: "Percubaan tamat hari ini", p7: "Langganan tamat 7 hari", p1: "Langganan tamat esok", g1: "Tempoh tangguh" };
+async function runReminders(env, { dry = false, force = false } = {}) {
+  if (!dry && !force && env.REMIND !== "1" && (await env.CFG.get("remindOn")) !== "1") return { ok: true, skip: "Peringatan automatik tidak diaktifkan (REMIND=1)" };
+  const tok = await workerToken(env), H = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
+  const [clinics, bills] = await Promise.all([fsList(env, H, "clinics"), fsList(env, H, "billing")]);
+  const B = Object.fromEntries(bills.map(b => [b.id, b])), now = Date.now(), res = [];
+  const appUrl = env.APP_URL || "https://eczanestudio.github.io/MOnitor/saas/app.html";
+  for (const c of clinics) {
+    if (!c.tamat) continue;
+    const d = dayMYT(Date.parse(c.tamat)) - dayMYT(now), kind = remindKind(c.status, d); if (!kind) continue;
+    const b = B[c.id] || {}, tel = phoneWa(b.telefonAdmin), key = `rem:${c.id}:${String(c.tamat).slice(0, 10)}:${kind}`;
+    const row = { clinicId: c.id, nama: c.nama, jenis: KIND_LBL[kind], telefon: tel ? tel.replace(/\d(?=\d{4})/g, "•") : "", status: "" };
+    if (!/^60\d{8,11}$/.test(tel)) { row.status = "tiada telefon admin"; if (!dry) { row.baru = !(await env.CFG.get("x" + key)); await env.CFG.put("x" + key, "1", { expirationTtl: 40 * 86400 }); } res.push(row); continue; }
+    if (await env.CFG.get(key)) { row.status = "sudah dihantar"; res.push(row); continue; }
+    if (dry) { row.status = "akan dihantar"; res.push(row); continue; }
+    const link = `${appUrl}?k=${c.id}&go=langganan`;
+    let ok = false, why = ""; try { await fonnte(env, tel, remindMsg(kind, c, b, link)); ok = true; } catch (e) { why = String(e.message || e); }
+    row.status = ok ? "dihantar" : "gagal: " + why; res.push(row);
+    if (ok) await env.CFG.put(key, new Date().toISOString(), { expirationTtl: 40 * 86400 });
+    try { await fetch(`${FS(env)}:commit`, { method: "POST", headers: H, body: JSON.stringify({ writes: [{ update: { name: DOCN(env, `ownerLog/${rnd(20)}`), fields: encF({ uid: "worker", emel: "worker", tindakan: `Peringatan langganan (WhatsApp automatik${ok ? "" : " — gagal"})`, butiran: `${c.nama || c.id} · ${KIND_LBL[kind]}`, jenis: "wa", clinicId: c.id, namaKlinik: c.nama || c.id, telefon: tel, label: KIND_LBL[kind], cara: "auto", masa: new Date() }) } }] }) }); } catch {}
+  }
+  const sent = res.filter(r => r.status === "dihantar"), bad = res.filter(r => /^gagal/.test(r.status) || (r.status === "tiada telefon admin" && (dry || r.baru)));
+  const owner = await env.CFG.get("ownerPhone");
+  if (!dry && owner && (sent.length || bad.length)) {
+    try { await fonnte(env, owner, [`⏰ *Peringatan langganan automatik*`, sent.length ? `Dihantar (${sent.length}):\n` + sent.map(r => `• ${r.nama} — ${r.jenis}`).join("\n") : "", bad.length ? `⚠️ Tidak dihantar (${bad.length}):\n` + bad.map(r => `• ${r.nama} — ${r.status}`).join("\n") : ""].filter(Boolean).join("\n\n")); } catch {}
+  }
+  return { ok: true, dry, tarikh: new Date(now + MYT).toISOString().slice(0, 10), jumlahKlinik: clinics.length, senarai: res };
+}
+async function remindRoute(env, b) { await requireOwner(env, b.idToken); return runReminders(env, { dry: b.dry !== false, force: true }); }
+
+/* ================= Cloudflare Turnstile (perlindungan bot untuk /otp) =================
+   Aktif hanya jika rahsia TURNSTILE_SECRET ditetapkan. Halaman daftar perlu memuatkan saas/turnstile.js (data-sitekey). */
+async function turnstileOk(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (!token) throw fail("Sila lengkapkan pengesahan keselamatan (Saya bukan robot).", 403);
+  const fd = new FormData(); fd.append("secret", env.TURNSTILE_SECRET); fd.append("response", String(token)); if (ip) fd.append("remoteip", ip);
+  const j = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: fd })).json().catch(() => ({}));
+  if (!j.success) throw fail("Pengesahan keselamatan gagal. Muat semula halaman dan cuba lagi.", 403);
+  return true;
 }

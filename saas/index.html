@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOnitor — Sistem Jadual Bertugas MO untuk Klinik Kesihatan</title>
+<meta name="description" content="MOnitor menjana jadual bertugas MO bulanan secara automatik, mengurus permohonan cuti dan tukar sesi, serta memaklumkan MO melalui WhatsApp. Percubaan percuma, tiada pemasangan.">
+<meta property="og:title" content="MOnitor — Sistem Jadual Bertugas MO">
+<meta property="og:description" content="Jana jadual MO bulanan dalam beberapa minit. Cuti, tukar sesi dan makluman WhatsApp dalam satu sistem.">
+<meta property="og:image" content="../panduan_img/14-jadual-bulanan.png">
+<meta name="theme-color" content="#087f8c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23087f8c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v4M16 2v4'/%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cpath d='M3 10h18'/%3E%3Cpath d='m9 16 2 2 4-4'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#14303a;--muted:#5d7480;--bg:#f3f6f8;--line:#dfe7eb;--pri:#087f8c;--pri-d:#065f68;--deep:#063d4d;--mint:#e6f5f4;--ok:#15803d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:#fff;font-size:16px;line-height:1.6}
+a{color:var(--pri)}img{max-width:100%;height:auto;display:block}
+.w{max-width:1120px;margin:0 auto;padding:0 22px}
+.ic{width:22px;height:22px;flex:none}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(6,61,77,.92);backdrop-filter:blur(10px);color:#fff}
+nav .w{display:flex;align-items:center;gap:22px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:.01em}
+.brand span{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.14)}
+nav .links{display:flex;gap:20px;margin-left:auto}
+nav .links a{color:#cfe8eb;text-decoration:none;font-size:14.5px;font-weight:600}nav .links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:12px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:15.5px;transition:.15s}
+.btn.pri{background:#fff;color:var(--pri-d);box-shadow:0 10px 26px rgba(0,0,0,.18)}.btn.pri:hover{transform:translateY(-1px)}
+.btn.ghost{color:#fff;border:1.5px solid rgba(255,255,255,.45)}.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.teal{background:linear-gradient(135deg,var(--pri),#0fa3a0);color:#fff;box-shadow:0 10px 24px rgba(8,127,140,.25)}.btn.teal:hover{transform:translateY(-1px)}
+nav .btn{height:40px;padding:0 16px;font-size:14px}
+/* hero */
+.hero{background:linear-gradient(140deg,var(--deep) 0%,var(--pri) 62%,#1aa2a0 100%);color:#fff;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;right:-160px;top:-200px;background:rgba(255,255,255,.06)}
+.hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding-top:64px;padding-bottom:76px;position:relative}
+.kick{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#bff0ee;background:rgba(255,255,255,.1);padding:6px 12px;border-radius:99px;margin-bottom:16px}
+.hero h1{font-size:44px;line-height:1.15;margin:0 0 16px;letter-spacing:-.01em}
+.hero p.lead{font-size:18px;color:#d6eff0;margin:0 0 26px;max-width:540px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13.5px;color:#cbe9ea}
+.trust span{display:flex;align-items:center;gap:6px}.trust .ic{width:16px;height:16px}
+.shot{border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);background:#fff;transform:perspective(1400px) rotateY(-6deg) rotateX(2deg)}
+/* sections */
+section{padding:80px 0}
+.sh{text-align:center;max-width:700px;margin:0 auto 44px}
+.sh small{display:block;color:var(--pri);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;margin-bottom:8px}
+.sh h2{font-size:33px;line-height:1.2;margin:0 0 12px}.sh p{color:var(--muted);margin:0;font-size:17px}
+.pain{background:var(--bg)}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.pc .x{display:flex;gap:10px;align-items:flex-start;color:#9a3412;font-weight:700;margin-bottom:10px}
+.pc .v{display:flex;gap:10px;align-items:flex-start;color:var(--ok);font-weight:700}
+.pc p{margin:0 0 0 32px;color:var(--muted);font-size:14.5px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:72px}
+.feat:last-child{margin-bottom:0}
+.feat.rev .ft{order:2}
+.ft h3{font-size:26px;margin:0 0 10px;line-height:1.25}.ft p{color:var(--muted);margin:0 0 14px}
+.ft ul{list-style:none;padding:0;margin:0}.ft li{display:flex;gap:10px;margin:8px 0;font-size:15px}
+.ft li .ic{width:20px;height:20px;color:var(--pri);margin-top:2px}
+.fimg{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px rgba(16,42,51,.12)}
+.num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--mint);color:var(--pri);margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.st{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;position:relative}
+.st:before{counter-increment:s;content:counter(s);position:absolute;top:18px;right:20px;font-size:40px;font-weight:800;color:#e3eef0;line-height:1}
+.st h4{margin:0 0 6px;font-size:17px}.st p{margin:0;color:var(--muted);font-size:14.5px}
+.how{background:var(--bg)}
+/* harga */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{border:1.5px solid var(--line);border-radius:20px;padding:28px 26px;display:flex;flex-direction:column;background:#fff;position:relative}
+.plan.pop{border-color:var(--pri);box-shadow:0 22px 50px rgba(8,127,140,.16)}
+.plan .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.1em;padding:4px 12px;border-radius:99px}
+.plan h3{margin:0;font-size:20px}.plan .mo{color:var(--pri);font-weight:700;font-size:14px;margin-bottom:14px}
+.plan .pr{font-size:40px;font-weight:800;line-height:1}.plan .pr small{font-size:15px;font-weight:600;color:var(--muted)}
+.plan .per{color:var(--muted);font-size:13.5px;margin:6px 0 16px}
+.plan ul{list-style:none;padding:0;margin:0 0 22px;flex:1}.plan li{display:flex;gap:8px;font-size:14.5px;margin:7px 0}.plan li .ic{width:18px;height:18px;color:var(--ok);margin-top:3px}
+.plan .btn{width:100%}
+.disc{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
+/* faq */
+.faq{max-width:780px;margin:0 auto}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin-bottom:10px;background:#fff}
+summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--pri);font-size:22px;line-height:1}
+details[open] summary:after{content:"–"}details p{margin:0 0 16px;color:var(--muted)}
+/* cta akhir */
+.final{background:linear-gradient(140deg,var(--deep),var(--pri));color:#fff;text-align:center;border-radius:26px;padding:56px 28px;margin:0 22px}
+.final h2{font-size:32px;margin:0 0 10px}.final p{color:#d3eef0;margin:0 0 24px;font-size:17px}
+footer{padding:48px 0 36px;color:var(--muted);font-size:14px}
+footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--muted);text-decoration:none;margin-left:18px}footer a:hover{color:var(--pri)}
+footer b{color:var(--ink)}
+@media(max-width:900px){
+ nav .links{display:none}
+ .hero .w,.feat{grid-template-columns:1fr;gap:30px}.feat.rev .ft{order:0}
+ .hero h1{font-size:34px}.shot{transform:none}
+ .pg,.plans{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}
+ section{padding:60px 0}.sh h2{font-size:27px}
+}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.hero .w{padding-top:40px}nav .btn{display:none}footer a{margin:0 14px 0 0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol>
+ <symbol id="i-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+ <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4M3 7h18M7 21l-4-4 4-4M21 17H3"/></symbol>
+</svg>
+
+<nav><div class="w">
+ <a class="brand" href="#"><span><svg class="ic"><use href="#i-cal"/></svg></span>MOnitor</a>
+ <div class="links"><a href="#ciri">Ciri-ciri</a><a href="#cara">Cara bermula</a><a href="#harga">Harga</a><a href="#soalan">Soalan lazim</a></div>
+ <a class="btn pri" href="daftar.html">Cuba percuma</a>
+</div></nav>
+
+<header class="hero"><div class="w">
+ <div>
+  <span class="kick">Untuk klinik kesihatan di Malaysia</span>
+  <h1>Jadual bertugas MO siap dalam beberapa minit, bukan berhari-hari.</h1>
+  <p class="lead">MOnitor menjana jadual bulanan secara automatik, mengurus cuti dan tukar sesi, dan memaklumkan setiap MO melalui WhatsApp. Semuanya dalam satu sistem, terus dari pelayar.</p>
+  <div class="cta"><a class="btn pri" href="daftar.html">Mula percubaan percuma <span id="trialDays">5</span> hari</a><a class="btn ghost" href="#ciri">Lihat ciri-ciri</a></div>
+  <div class="trust"><span><svg class="ic"><use href="#i-clock"/></svg>Akaun aktif serta-merta</span><span><svg class="ic"><use href="#i-phone"/></svg>Tiada aplikasi perlu dipasang</span><span><svg class="ic"><use href="#i-shield"/></svg>Log masuk PIN peribadi</span></div>
+ </div>
+ <div class="shot"><img src="../panduan_img/14-jadual-bulanan.png" alt="Paparan jadual bulanan MOnitor" width="1300" height="900"></div>
+</div></header>
+
+<section class="pain"><div class="w">
+ <div class="sh"><small>Masalah biasa</small><h2>Menyusun jadual MO secara manual memakan masa dan mudah silap</h2><p>Excel, kumpulan WhatsApp dan kertas cuti yang berselerak. MOnitor menyatukan semuanya.</p></div>
+ <div class="pg">
+  <div class="pc"><div class="x"><svg class="ic"><use href="#i-x"/></svg>Berjam-jam setiap bulan menyusun giliran</div><p>Kira giliran, cuti umum, minimum staf dan keadilan tugas secara manual.</p><div class="v" style="margin-top:14px"><svg class="ic"><use href="#i-chk"/></svg>Jana automatik</div><p>Sistem mengagihkan tugas ikut giliran, cuti dan minimum staf. Admin hanya menyemak dan menerbitkan.</p></div>
+  <div class="pc"><div class="x"><svg class="ic"><use href="#i-x"/></svg>Cuti dan tukar sesi melalui mesej</div><p>Permohonan tenggelam dalam chat, baki cuti sukar dijejak.</p><div class="v" style="margin-top:14px"><svg class="ic"><use href="#i-chk"/></svg>Mohon dan lulus dalam sistem</div><p>MO memohon dalam talian, admin meluluskan dengan satu klik. Pengganti dicari secara automatik.</p></div>
+  <div class="pc"><div class="x"><svg class="ic"><use href="#i-x"/></svg>MO tidak tahu jadual terkini</div><p>Gambar jadual lama masih beredar selepas ada perubahan.</p><div class="v" style="margin-top:14px"><svg class="ic"><use href="#i-chk"/></svg>Satu sumber yang sentiasa terkini</div><p>Setiap MO melihat jadual sendiri di telefon dan menerima makluman WhatsApp bila ada perubahan.</p></div>
+ </div>
+</div></section>
+
+<section id="ciri"><div class="w">
+ <div class="sh"><small>Ciri-ciri</small><h2>Semua yang diperlukan untuk mengurus MO di klinik</h2></div>
+ <div class="feat">
+  <div class="ft"><span class="num"><svg class="ic"><use href="#i-cal"/></svg></span><h3>Jana jadual bulanan secara automatik</h3><p>Tetapkan jenis tugas (OPD, FEV, KIA dan lain-lain), minimum staf dan cuti umum negeri sekali sahaja. Selepas itu jadual dijana setiap bulan dengan satu klik.</p>
+   <ul><li><svg class="ic"><use href="#i-chk"/></svg>Agihan tugas adil ikut giliran</li><li><svg class="ic"><use href="#i-chk"/></svg>Kunci sel yang diedit manual sebelum jana semula</li><li><svg class="ic"><use href="#i-chk"/></svg>Terbitkan bila sedia, MO hanya nampak jadual yang diterbitkan</li></ul></div>
+  <div class="fimg"><img src="../panduan_img/15-edit-sel.webp" alt="Edit sel jadual" loading="lazy" width="1300" height="900"></div>
+ </div>
+ <div class="feat rev">
+  <div class="ft"><span class="num"><svg class="ic"><use href="#i-swap"/></svg></span><h3>Cuti dan tukar sesi tanpa kertas</h3><p>MO memohon cuti atau tukar sesi dari telefon. Sistem menyemak baki cuti, had MO bercuti serentak dan mencari pengganti bila cuti diluluskan.</p>
+   <ul><li><svg class="ic"><use href="#i-chk"/></svg>Baki cuti dikira automatik</li><li><svg class="ic"><use href="#i-chk"/></svg>Tukar sesi perlu persetujuan rakan, kemudian admin</li><li><svg class="ic"><use href="#i-chk"/></svg>Rekod aktiviti lengkap untuk semakan</li></ul></div>
+  <div class="fimg"><img src="../panduan_img/17-luluskan-cuti.webp" alt="Meluluskan cuti" loading="lazy" width="1300" height="900"></div>
+ </div>
+ <div class="feat">
+  <div class="ft"><span class="num"><svg class="ic"><use href="#i-msg"/></svg></span><h3>Makluman WhatsApp kepada setiap MO</h3><p>Bila jadual diterbitkan, cuti diluluskan atau sesi ditukar, mesej disediakan untuk setiap MO yang terlibat. Admin hanya menekan Hantar.</p>
+   <ul><li><svg class="ic"><use href="#i-chk"/></svg>Mesej dikumpul ikut MO, boleh disunting sebelum dihantar</li><li><svg class="ic"><use href="#i-chk"/></svg>Template boleh diubah di Tetapan</li><li><svg class="ic"><use href="#i-chk"/></svg>Pengumuman untuk semua MO di dashboard</li></ul></div>
+  <div class="fimg"><img src="../panduan_img/23-makluman-wa.webp" alt="Makluman WhatsApp" loading="lazy" width="1300" height="950"></div>
+ </div>
+ <div class="feat rev">
+  <div class="ft"><span class="num"><svg class="ic"><use href="#i-phone"/></svg></span><h3>Mesra telefon untuk setiap MO</h3><p>MO log masuk dengan nama dan PIN 6 digit, melihat jadual sendiri, baki cuti dan pengumuman. Boleh dipasang di skrin utama telefon seperti aplikasi.</p>
+   <ul><li><svg class="ic"><use href="#i-chk"/></svg>Tiada muat turun dari App Store atau Play Store</li><li><svg class="ic"><use href="#i-chk"/></svg>Berfungsi di Android, iPhone dan komputer</li><li><svg class="ic"><use href="#i-chk"/></svg>Nota panduan bergambar untuk admin dan MO</li></ul></div>
+  <div class="fimg" style="max-width:340px;margin:0 auto"><img src="../panduan_img/08-jadual-saya-di-telefon.png" alt="Jadual Saya di telefon" loading="lazy"></div>
+ </div>
+</div></section>
+
+<section class="how" id="cara"><div class="w">
+ <div class="sh"><small>Cara bermula</small><h2>Dari daftar hingga jadual pertama dalam satu petang</h2></div>
+ <div class="steps">
+  <div class="st"><h4>Daftar klinik</h4><p>Isi borang ringkas dan sahkan nombor WhatsApp anda dengan kod OTP.</p></div>
+  <div class="st"><h4>Terima akaun serta-merta</h4><p>Pautan sistem dan PIN admin dihantar terus ke WhatsApp anda.</p></div>
+  <div class="st"><h4>Setup awal</h4><p>Tetapkan cuti umum negeri, jenis tugas dan import senarai MO dengan template CSV.</p></div>
+  <div class="st"><h4>Jana dan terbit</h4><p>Jana jadual bulan depan, semak, terbitkan dan maklumkan semua MO.</p></div>
+ </div>
+</div></section>
+
+<section id="harga"><div class="w">
+ <div class="sh"><small>Harga</small><h2>Harga tetap ikut saiz klinik</h2><p>Bayar ikut pakej, bukan ikut bilangan MO sebenar. Mulakan dengan percubaan percuma, tiada bayaran semasa mendaftar.</p></div>
+ <div class="plans" id="plans"></div>
+ <p class="disc">Harga dalam Ringgit Malaysia. Langganan 3 dan 6 bulan lebih jimat. Pakej boleh ditukar atau dinaik taraf pada bila-bila masa.</p>
+</div></section>
+
+<section class="how" id="soalan"><div class="w">
+ <div class="sh"><small>Soalan lazim</small><h2>Ada soalan?</h2></div>
+ <div class="faq">
+  <details><summary>Perlukah klinik memasang apa-apa perisian?</summary><p>Tidak. MOnitor dibuka melalui pelayar (Chrome, Safari, Edge) di komputer atau telefon. MO boleh memasangnya di skrin utama telefon jika mahu.</p></details>
+  <details><summary>Bagaimana percubaan percuma berfungsi?</summary><p>Isi borang pendaftaran dan sahkan nombor WhatsApp anda. Akaun klinik aktif serta-merta dengan semua ciri. Selepas tempoh percubaan, pilih pakej di halaman Langganan untuk meneruskan. Tiada caj automatik.</p></details>
+  <details><summary>Siapa yang boleh melihat data klinik?</summary><p>Hanya pengguna klinik anda. MO hanya melihat jadual yang diterbitkan dan maklumat sendiri; admin klinik mengurus selebihnya. Setiap pengguna log masuk dengan PIN peribadi. Lihat <a href="privasi.html">Dasar Privasi</a>.</p></details>
+  <details><summary>Bagaimana jika bilangan MO bertambah?</summary><p>Tekan Minta naik taraf di halaman Langganan untuk bertukar ke pakej yang lebih besar. Data sedia ada kekal.</p></details>
+  <details><summary>Bagaimana cara membayar?</summary><p>Melalui pindahan bank atau DuitNow menggunakan invois yang dijana dalam sistem. Selepas bayaran disahkan, resit dihantar ke WhatsApp admin.</p></details>
+  <details><summary>Apa berlaku jika langganan tamat?</summary><p>Anda akan menerima peringatan WhatsApp sebelum tarikh tamat. Selepas tamat, ada tempoh tangguh beberapa hari sebelum sistem bertukar ke mod baca sahaja. Data tidak dipadam.</p></details>
+ </div>
+</div></section>
+
+<section><div class="final">
+ <h2>Cuba MOnitor di klinik anda hari ini</h2>
+ <p>Akaun percubaan aktif dalam beberapa minit. Tiada kad kredit, tiada pemasangan.</p>
+ <a class="btn pri" href="daftar.html">Daftar klinik sekarang</a>
+</div></section>
+
+<footer><div class="w">
+ <div><b>MOnitor</b> · Sistem Pengurusan Jadual MO<br>Dibangunkan oleh <b>ECZANEstudio</b></div>
+ <div><a href="../Panduan_Pengguna_Jadual_MO.html">Nota panduan</a><a href="terma.html">Terma Perkhidmatan</a><a href="privasi.html">Dasar Privasi</a><a href="daftar.html">Daftar</a></div>
+</div></footer>
+
+<script>
+(function () {
+  var DEF = [{ id: "p1", nama: "Pakej 1", maxMO: 10, harga: { 1: 33, 3: 89, 6: 165 } }, { id: "p2", nama: "Pakej 2", maxMO: 20, harga: { 1: 49, 3: 129, 6: 245 } }, { id: "p3", nama: "Pakej 3", maxMO: 30, harga: { 1: 65, 3: 175, 6: 325 } }];
+  var URL_ = "https://firestore.googleapis.com/v1/projects/kk-gopeng---jadual-mo/databases/(default)/documents/publicConfig/plans?key=AIzaSyAGMdjz2BJjZb7R3j9JAXv1KZkZtqC7_Lw";
+  function dec(v) { if (!v) return null; if ("mapValue" in v) { var o = {}, f = v.mapValue.fields || {}; for (var k in f) o[k] = dec(f[k]); return o; } if ("arrayValue" in v) return (v.arrayValue.values || []).map(dec); if ("integerValue" in v) return Number(v.integerValue); if ("doubleValue" in v) return v.doubleValue; return v.stringValue != null ? v.stringValue : v.booleanValue; }
+  var chk = '<svg class="ic"><use href="#i-chk"/></svg>';
+  function rm(n) { n = Number(n || 0); return "RM" + (n % 1 ? n.toFixed(2) : n); }
+  function render(P, days) {
+    document.getElementById("trialDays").textContent = days;
+    var lo = 1;
+    document.getElementById("plans").innerHTML = P.map(function (p, i) {
+      var h = p.harga || {}, m1 = Number(h[1] || 0), m6 = Number(h[6] || 0), from = lo; lo = Number(p.maxMO) + 1;
+      var per = m6 ? (m6 / 6 / p.maxMO) : (m1 / p.maxMO);
+      return '<div class="plan' + (i === 1 ? " pop" : "") + '">' + (i === 1 ? '<span class="tag">PALING POPULAR</span>' : "") +
+        '<h3>' + p.nama + '</h3><div class="mo">' + from + '–' + p.maxMO + ' MO</div>' +
+        '<div class="pr">' + rm(m1) + ' <small>/ bulan</small></div>' +
+        '<div class="per">' + (h[3] ? rm(h[3]) + " / 3 bulan · " : "") + (h[6] ? rm(h[6]) + " / 6 bulan" : "") + '<br>Serendah RM' + per.toFixed(2) + ' setiap MO sebulan</div>' +
+        '<ul><li>' + chk + 'Hingga ' + p.maxMO + ' MO aktif</li><li>' + chk + 'Jana jadual tanpa had</li><li>' + chk + 'Cuti, tukar sesi & makluman WhatsApp</li><li>' + chk + 'Invois & resit dalam sistem</li></ul>' +
+        '<a class="btn ' + (i === 1 ? "teal" : "teal") + '" href="daftar.html">Cuba percuma ' + days + ' hari</a></div>';
+    }).join("");
+  }
+  render(DEF, 5);
+  fetch(URL_).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.fields) return; var d = {}; for (var k in j.fields) d[k] = dec(j.fields[k]);
+    if (Array.isArray(d.pakej) && d.pakej.length) render(d.pakej, Number(d.hariPercubaan || 5));
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
