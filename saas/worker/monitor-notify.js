@@ -16,6 +16,9 @@
 //   POST /nstatus {idToken, ids[]}                — status notis penerimaan bagi permohonan (pemilik sahaja)
 //   POST /resend  {idToken, appId}                — hantar semula notis penerimaan kepada pemohon (pemilik sahaja)
 //   POST /device  {idToken}                       — status peranti WhatsApp & kuota Fonnte (pemilik sahaja)
+//   POST /otp     {telefon}                       — hantar kod OTP percubaan (awam, terhad)
+//   POST /otpv    {telefon, kod}                  — sahkan OTP → tiket (awam, terhad)
+//   POST /trial   {appId, ticket}                 — cipta klinik percubaan + admin secara automatik (awam, perlu tiket OTP)
 
 const FS = env => `https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents`;
 
@@ -26,7 +29,8 @@ export default {
     const path = new URL(req.url).pathname;
     // Had origin hanya untuk /notify (awam). /config & /send sudah dilindungi log masuk pemilik,
     // jadi Konsol boleh dibuka dari mana-mana alamat (GitHub Pages, fail tempatan, dll.).
-    const okOrigin = path !== "/notify" || !allowed.length || allowed.includes(origin);
+    const PUBLIC = ["/notify", "/otp", "/otpv", "/trial"];
+    const okOrigin = !PUBLIC.includes(path) || !allowed.length || allowed.includes(origin);
     const cors = { "Access-Control-Allow-Origin": okOrigin ? origin || "*" : "null", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
     const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -41,6 +45,9 @@ export default {
       if (path === "/nstatus") return json(await nstatus(env, body));
       if (path === "/resend") return json(await resend(env, body));
       if (path === "/device") return json(await device(env, body));
+      if (path === "/otp") return json(await otpSend(env, body));
+      if (path === "/otpv") return json(await otpVerify(env, body));
+      if (path === "/trial") return json(await trial(env, body));
       return json({ ok: false, error: "laluan" }, 404);
     } catch (e) { return json({ ok: false, error: String(e.message || e) }, e.status || 500); }
   }
@@ -77,7 +84,7 @@ async function config(env, b) {
   if (b.token === "") await env.CFG.delete("fonnteToken");
   if (typeof b.ownerPhone === "string") await env.CFG.put("ownerPhone", phoneWa(b.ownerPhone));
   const t = await env.CFG.get("fonnteToken"), p = await env.CFG.get("ownerPhone");
-  return { ok: true, adaToken: !!t, token: t ? "••••" + t.slice(-4) : "", ownerPhone: p || "" };
+  return { ok: true, adaToken: !!t, token: t ? "••••" + t.slice(-4) : "", ownerPhone: p || "", akaunWorker: !!(env.WORKER_EMAIL && env.WORKER_PASS) };
 }
 
 async function sendOwner(env, b) {
@@ -197,4 +204,131 @@ async function device(env, b) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.status === false) throw fail("Fonnte: " + (j.reason || j.detail || r.status), 502);
   return { ok: true, status: String(j.device_status || "").toLowerCase(), device: j.device || "", quota: j.quota ?? null, expired: j.expired || "", pakej: j.package || "" };
+}
+
+/* ================= Kelulusan automatik percubaan percuma (OTP WhatsApp) =================
+   Aliran: daftar.html → /otp (hantar kod) → /otpv (sahkan kod, dapat tiket) → simpan permohonan → /trial (cipta klinik + admin, hantar pautan & PIN).
+   Dihidupkan oleh pemilik di Konsol → Perniagaan (publicConfig/payment.autoTrial = "1").
+   Worker menulis ke Firestore menggunakan AKAUN WORKER (pengguna Firebase Auth yang didaftarkan dalam owners/{uid}).
+   Rahsia Cloudflare (Settings → Variables → Secret): WORKER_EMAIL, WORKER_PASS. Pilihan: TRIAL_DAILY (lalai 10), OTP_DAILY (lalai 100), APP_URL. */
+const DEF_PLANS = [{ id: "p1", nama: "Pakej 1", maxMO: 10, harga: { 1: 33, 3: 89, 6: 165 } }, { id: "p2", nama: "Pakej 2", maxMO: 20, harga: { 1: 49, 3: 129, 6: 245 } }, { id: "p3", nama: "Pakej 3", maxMO: 30, harga: { 1: 65, 3: 175, 6: 325 } }];
+const rnd = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(x => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"[x % 62]).join(""); };
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const digits6 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1e6).padStart(6, "0"); };
+const pinBad = p => /^(\d)\1{5}$/.test(p) || "01234567890".includes(p) || "09876543210".includes(p);
+const newPin = () => { for (;;) { const p = digits6(); if (!pinBad(p)) return p; } };
+const today = () => new Date().toISOString().slice(0, 10);
+async function kvInc(env, k, ttl) { const n = Number(await env.CFG.get(k) || 0) + 1; await env.CFG.put(k, String(n), { expirationTtl: ttl }); return n; }
+const enc = v => v === null || v === undefined ? { nullValue: null } : v instanceof Date ? { timestampValue: v.toISOString() } : typeof v === "boolean" ? { booleanValue: v }
+  : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === "string" ? { stringValue: v }
+  : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : { mapValue: { fields: encF(v) } };
+const encF = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)]));
+const dec = v => v == null ? null : "mapValue" in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, dec(x)])) : "arrayValue" in v ? (v.arrayValue.values || []).map(dec) : val(v);
+const DOCN = (env, p) => `projects/${env.PROJECT_ID}/databases/(default)/documents/${p}`;
+
+async function publicCfg(env, id) { try { const r = await fetch(`${FS(env)}/publicConfig/${id}?key=${env.API_KEY}`); if (!r.ok) return {}; return Object.fromEntries(Object.entries((await r.json()).fields || {}).map(([k, v]) => [k, dec(v)])); } catch { return {}; } }
+async function autoTrialOn(env) { return (await publicCfg(env, "payment")).autoTrial === "1"; }
+
+/* Token akaun Worker (disimpan sementara dalam KV ~50 minit) */
+async function workerToken(env) {
+  const c = await env.CFG.get("wtok"); if (c) { try { const o = JSON.parse(c); if (o.exp > Date.now() + 120e3) return o.t; } catch {} }
+  if (!env.WORKER_EMAIL || !env.WORKER_PASS) throw fail("Akaun Worker belum disediakan (WORKER_EMAIL / WORKER_PASS)", 503);
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${env.API_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: env.WORKER_EMAIL, password: env.WORKER_PASS, returnSecureToken: true }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw fail("Log masuk akaun Worker gagal: " + (j.error?.message || r.status), 503);
+  await env.CFG.put("wtok", JSON.stringify({ t: j.idToken, exp: Date.now() + Number(j.expiresIn || 3600) * 1000 }), { expirationTtl: 3000 });
+  return j.idToken;
+}
+
+/* 1. Hantar kod OTP ke WhatsApp pemohon */
+async function otpSend(env, b) {
+  if (!(await autoTrialOn(env))) throw fail("Kelulusan automatik tidak diaktifkan", 403);
+  const tel = phoneWa(b.telefon); if (!/^60\d{8,11}$/.test(tel)) throw fail("No. telefon tidak sah");
+  if (await env.CFG.get("trial:t:" + tel)) throw fail("Nombor ini sudah pernah menggunakan percubaan percuma.", 409);
+  if (Number(await env.CFG.get("otph:" + tel) || 0) >= 3) throw fail("Terlalu banyak permintaan kod. Cuba lagi selepas 1 jam.", 429);
+  if (Number(await env.CFG.get("otpc:" + today()) || 0) >= Number(env.OTP_DAILY || 100)) throw fail("Had harian dicapai. Cuba lagi esok.", 429);
+  await kvInc(env, "otph:" + tel, 3600); await kvInc(env, "otpc:" + today(), 2 * 86400);
+  const code = digits6();
+  await env.CFG.put("otp:" + tel, JSON.stringify({ h: await sha(code + tel), n: 0 }), { expirationTtl: 600 });
+  await fonnte(env, tel, `Kod pengesahan *MOnitor* anda: *${code}*\n\nSah selama 10 minit. Jangan kongsi kod ini dengan sesiapa.`);
+  return { ok: true };
+}
+
+/* 2. Sahkan kod OTP → tiket sekali guna (30 minit) */
+async function otpVerify(env, b) {
+  const tel = phoneWa(b.telefon); if (!/^60\d{8,11}$/.test(tel)) throw fail("No. telefon tidak sah");
+  const raw = await env.CFG.get("otp:" + tel); if (!raw) throw fail("Kod telah tamat. Sila minta kod baharu.", 410);
+  const o = JSON.parse(raw);
+  if (o.n >= 5) { await env.CFG.delete("otp:" + tel); throw fail("Terlalu banyak cubaan. Sila minta kod baharu.", 429); }
+  if (!/^\d{6}$/.test(String(b.kod || "")) || (await sha(String(b.kod) + tel)) !== o.h) { o.n++; await env.CFG.put("otp:" + tel, JSON.stringify(o), { expirationTtl: 600 }); throw fail("Kod tidak betul."); }
+  await env.CFG.delete("otp:" + tel);
+  const ticket = rnd(32); await env.CFG.put("otpok:" + ticket, tel, { expirationTtl: 1800 });
+  return { ok: true, ticket };
+}
+
+/* 3. Cipta klinik percubaan + akaun admin, kemudian hantar pautan & PIN melalui WhatsApp */
+async function trial(env, b) {
+  if (!(await autoTrialOn(env))) throw fail("Kelulusan automatik tidak diaktifkan", 403);
+  const id = String(b.appId || ""); if (!/^[A-Za-z0-9]{20}$/.test(id)) throw fail("appId tidak sah");
+  const ticket = String(b.ticket || ""); if (!/^[A-Za-z0-9]{32}$/.test(ticket)) throw fail("Tiket OTP tidak sah", 401);
+  const tel = await env.CFG.get("otpok:" + ticket); if (!tel) throw fail("Pengesahan OTP tidak sah atau telah tamat", 401);
+  const tok = await workerToken(env), H = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
+
+  const ar = await fetch(`${FS(env)}/applications/${id}`, { headers: H }); if (!ar.ok) throw fail("Permohonan tidak dijumpai", 404);
+  const f = (await ar.json()).fields || {}, g = k => val(f[k]);
+  if (g("status") !== "baru" || g("jenis") !== "percubaan") throw fail("Permohonan bukan percubaan baharu", 409);
+  if (phoneWa(g("telefon")) !== tel) throw fail("No. telefon tidak sepadan dengan nombor yang disahkan", 403);
+  const t0 = Date.parse(g("createdAt") || ""); if (!t0 || Date.now() - t0 > 60 * 60e3) throw fail("Permohonan terlalu lama", 409);
+  const emel = String(g("emel") || "").trim().toLowerCase();
+  if (await env.CFG.get("trial:e:" + emel)) throw fail("Emel ini sudah pernah menggunakan percubaan percuma.", 409);
+  if (Number(await env.CFG.get("trialc:" + today()) || 0) >= Number(env.TRIAL_DAILY || 10)) throw fail("Had harian percubaan automatik dicapai", 429);
+  await env.CFG.delete("otpok:" + ticket); // sekali guna
+
+  const pc = await publicCfg(env, "plans"), PL = Array.isArray(pc.pakej) && pc.pakej.length ? pc.pakej : DEF_PLANS, days = Number(pc.hariPercubaan || 5);
+  const pk = PL.find(p => p.id === g("pakej")) || PL.find(p => Number(g("bilMO")) <= Number(p.maxMO)) || PL[PL.length - 1];
+
+  // kod klinik unik
+  let base = String(g("kod") || g("singkatan") || "klinik").toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/^-+/, "").slice(0, 40);
+  if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(base)) base = "klinik-" + rnd(4).toLowerCase().replace(/[^a-z0-9]/g, "x");
+  let cid = null;
+  for (let i = 1; i < 20 && !cid; i++) { const k = i === 1 ? base : base.slice(0, 36) + "-" + i; const r = await fetch(`${FS(env)}/clinics/${k}`, { headers: H }); if (r.status === 404) cid = k; }
+  if (!cid) throw fail("Kod klinik tidak tersedia", 409);
+
+  // akaun admin (Firebase Auth)
+  const pin = newPin(), nama = String(g("nama") || "").trim();
+  const sr = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${env.API_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: emel, password: pin, returnSecureToken: true }) });
+  const sj = await sr.json().catch(() => ({}));
+  if (!sr.ok) throw fail(sj.error?.message === "EMAIL_EXISTS" ? "Emel ini sudah berdaftar — permohonan akan disemak secara manual." : "Akaun admin gagal dicipta: " + (sj.error?.message || sr.status), 409);
+  const uid = sj.localId;
+
+  const now = new Date(), tamat = new Date(now.getTime() + days * 864e5), no = g("noPesanan") || id.slice(0, 8).toUpperCase();
+  const W = (p, fields, extra = {}) => ({ update: { name: DOCN(env, p), fields: encF(fields) }, ...extra });
+  const writes = [
+    W(`clinics/${cid}`, { nama: g("namaKlinik"), singkatan: g("singkatan"), negeri: g("negeri"), status: "percubaan", tamat, tangguhHari: 3, pakej: pk.id, maxMO: Number(pk.maxMO), updatedAt: now, createdAt: now }, { currentDocument: { exists: false } }),
+    W(`billing/${cid}`, { pakej: pk.id, pelan: pk.nama, harga: Number(pk.harga?.[1] ?? pk.harga?.["1"] ?? 0), mula: now.toISOString().slice(0, 10), namaAdmin: nama, telefonAdmin: g("telefon"), catatan: `Permohonan ${no} · ${Number(g("bilMO")) || "?"} MO · percubaan · diluluskan automatik (OTP WhatsApp)${g("catatan") ? " · " + g("catatan") : ""}`.slice(0, 500) }),
+    W(`clinics/${cid}/users/${uid}`, { nama, emel, role: "admin", aktif: true, pinSet: false, urutan: 0, sapaan: "Salam sejahtera", telefon: "", tarikhMula: now.toISOString().slice(0, 10), tarikhTamat: null, createdAt: now }),
+    W(`clinics/${cid}/userPrivate/${uid}`, { telefon: "", alamat: "", bakiCuti: { CRK: 0, CTR: 0, MC: 0, CK: 0, CB: 0 } }),
+    W(`clinics/${cid}/loginDirectory/${uid}`, { nama, emel, role: "admin", urutan: 0, aktif: true }),
+    W(`applications/${id}`, { status: "diluluskan", clinicId: cid, diprosesPada: now, diprosesOleh: "auto (OTP WhatsApp)" }, { updateMask: { fieldPaths: ["status", "clinicId", "diprosesPada", "diprosesOleh"] } }),
+    W(`ownerLog/${rnd(20)}`, { uid: "worker", emel: "worker", tindakan: "Tambah klinik (percubaan automatik)", butiran: `${cid} — permohonan ${no}`, masa: now })
+  ];
+  const cr = await fetch(`https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents:commit`, { method: "POST", headers: H, body: JSON.stringify({ writes }) });
+  if (!cr.ok) { const e = await cr.json().catch(() => ({}));
+    try { await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${env.API_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: sj.idToken }) }); } catch {}
+    throw fail("Klinik gagal dicipta: " + (e.error?.message || cr.status), 500); }
+  await env.CFG.put("trial:t:" + tel, cid, { expirationTtl: 365 * 86400 });
+  await env.CFG.put("trial:e:" + emel, cid, { expirationTtl: 365 * 86400 });
+  await kvInc(env, "trialc:" + today(), 2 * 86400);
+
+  const link = (env.APP_URL || "https://eczanestudio.github.io/MOnitor/saas/app.html") + "?k=" + cid;
+  const fmtD = d => d.toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+  const msg = [`Salam ${nama},`, "", `Akaun *MOnitor* untuk *${g("namaKlinik")}* telah disediakan.`, "", `🔗 *Pautan sistem:*\n${link}`,
+    `\n👤 *Log masuk admin*\nNama: ${nama}\nPIN sementara: *${pin}*\n_(Anda akan diminta menukar PIN semasa log masuk pertama. Jangan kongsi PIN ini.)_`,
+    `\n🎁 Tempoh percubaan percuma hingga *${fmtD(tamat)}*.`, "", "Langkah seterusnya: log masuk → tukar PIN → ikut senarai semak *Setup Awal* dalam nota panduan.", `📘 *Nota panduan pengguna:*\n${env.GUIDE_URL || "https://eczanestudio.github.io/MOnitor/Panduan_Pengguna_Jadual_MO.html"}#setup`, "", "Terima kasih."].join("\n");
+  let sent = false, why = ""; try { await fonnte(env, tel, msg); sent = true; } catch (e) { why = String(e.message || e); }
+  // rekod timeline mesej (Konsol → Mesej WhatsApp)
+  try { await fetch(`https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents:commit`, { method: "POST", headers: H, body: JSON.stringify({ writes: [
+    W(`ownerLog/${rnd(20)}`, { uid: "worker", emel: "worker", tindakan: `Maklumat akaun dihantar (WhatsApp automatik${sent ? "" : " — gagal"})`, butiran: `${g("namaKlinik")} · ${tel.replace(/\d(?=\d{4})/g, "•")}`, jenis: "wa", clinicId: cid, namaKlinik: g("namaKlinik"), telefon: tel, label: "Maklumat akaun dihantar (percubaan automatik)", mesej: msg.replace(pin, "••••••"), cara: "fonnte", ok: sent, sebab: why.slice(0, 300), masa: new Date() }) ] }) }); } catch {}
+  const owner = await env.CFG.get("ownerPhone");
+  if (owner) { try { await fonnte(env, owner, [`🎁 *Percubaan diluluskan automatik*`, `Klinik: ${g("namaKlinik")} (${g("negeri")})`, `Kod: ${cid}`, `Admin: ${nama} · ${g("telefon")}`, `Pakej: ${pk.nama} · hingga ${fmtD(tamat)}`, sent ? "Pautan & PIN telah dihantar kepada admin." : "⚠️ Mesej kepada admin GAGAL — hantar manual dari Konsol."].join("\n")); } catch {} }
+  return { ok: true, clinicId: cid, link, dihantar: sent, tamat: tamat.toISOString() };
 }
