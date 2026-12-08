@@ -187,7 +187,7 @@ ul.chk pre{cursor:text}
   <ul class="chk">
     <li data-k="e1" class="hot"><span class="tag w">WAJIB</span> <b>Gunakan Template CSV untuk mendaftar semua MO sekaligus.</b> Senarai MO → <span class="ui">Template CSV</span> → isi senarai MO dalam Excel/Google Sheets → salin → <span class="ui">Import MO</span> → tampal → <span class="ui">Cipta akaun</span>. <a href="#csv">Lihat langkah penuh (Bab 11)</a></li>
     <li data-k="e2" class="hot"><span class="tag w">WAJIB</span> <b>Muat turun senarai PIN awal</b> sebelum menutup tetingkap (dipaparkan sekali sahaja).</li>
-    <li data-k="e3"><span class="tag w">WAJIB</span> Berikan PIN kepada setiap MO <b>secara peribadi</b>, kemudian <b>padam fail PIN</b>. Jangan hantar ke kumpulan WhatsApp.</li>
+    <li data-k="e3"><span class="tag w">WAJIB</span> Berikan PIN kepada setiap MO <b>secara peribadi</b> (tekan butang <span class="ui">WhatsApp</span> pada baris MO dalam tetingkap keputusan import), kemudian <b>padam fail PIN</b>. Jangan hantar ke kumpulan WhatsApp.</li>
     <li data-k="e4"><span class="tag w">WAJIB</span> Semak <b>baki CRK/CTR</b> dan <b>urutan giliran</b> setiap MO (butang Edit).</li>
     <li data-k="e5"><span class="tag d">Disyorkan</span> Tetapan → <b>Penunjuk giliran</b>: pilih MO pertama untuk FEV dan KIA.</li>
     <li data-k="e6"><span class="tag d">Disyorkan</span> Minta setiap MO log masuk, tukar PIN, dan kemas kini nombor telefon.</li>
@@ -342,7 +342,7 @@ ul.chk pre{cursor:text}
   <ul style="margin:6px 0 0">
     <li><b>Jimat masa</b>: 10 hingga 50 MO didaftarkan dalam satu langkah, bukan satu borang setiap MO.</li>
     <li><b>Kurang kesilapan</b>: lajur sudah tersusun (Nama, Emel, Telefon, Tarikh mula, CRK, CTR), dan sistem menyemak setiap baris sebelum akaun dicipta, termasuk emel tidak sah atau berulang.</li>
-    <li><b>PIN dijana automatik</b> untuk setiap MO, dan senarai PIN boleh dimuat turun sekaligus.</li>
+    <li><b>PIN dijana automatik</b> untuk setiap MO, dan boleh diberikan kepada MO melalui butang WhatsApp dengan mesej siap diisi.</li>
     <li><b>Boleh disediakan lebih awal</b>: isi templat dalam Excel/Google Sheets, semak dengan tenang, kemudian import.</li>
     <li><b>Boleh digunakan semula</b> apabila MO baharu melapor diri.</li>
   </ul></div>
@@ -355,7 +355,10 @@ ul.chk pre{cursor:text}
     <li>Semak pratonton. Baris merah (emel tidak sah / berulang) akan dilangkau.</li>
     <li>Tekan <span class="ui">Cipta akaun</span> (maksimum 50 sekali).</li>
     <li><b>Penting:</b> senarai PIN awal dipaparkan <b>sekali sahaja</b> — tekan <span class="ui">Muat turun CSV</span> atau <span class="ui">Salin</span> sebelum menutup.</li>
+    <li>Dalam tetingkap yang sama, tekan <span class="ui">WhatsApp</span> pada baris MO. WhatsApp anda dibuka dengan mesej siap diisi (pautan sistem, PIN awal dan cara log masuk). Tekan <b>hantar</b>, kemudian ulang untuk MO seterusnya.</li>
+    <li>Selepas semua MO menerima PIN, tekan <span class="ui">Selesai</span>.</li>
   </ol>
+  <div class="box tip"><b>Tentang butang WhatsApp</b>Mesej dihantar daripada nombor WhatsApp anda sendiri, bukan secara automatik oleh sistem. Tanda <b>Dibuka ✓</b> bermaksud WhatsApp telah dibuka, jadi pastikan anda sudah menekan hantar. Jika tertera <b>Tiada telefon</b>, lajur Telefon MO itu kosong semasa import; berikan PIN dengan cara lain.</div>
   <div class="box danger"><b>Jaga fail PIN</b>Fail CSV PIN mengandungi PIN awal semua MO. Jangan muat naik ke kumpulan WhatsApp, Google Drive awam atau e-mel kumpulan. Berikan PIN kepada setiap MO secara individu, kemudian padam fail tersebut.</div>
   <h3>Tindakan lain</h3>
   <table>
