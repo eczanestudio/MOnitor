@@ -142,7 +142,7 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
    <fieldset><legend><span class="step">2</span>Pemohon (akan menjadi admin pertama)</legend>
     <div class="row2">
      <div><label>Nama penuh *</label><input name="nama" required maxlength="80" placeholder="Dr. …"></div>
-     <div><label>Jawatan</label><input name="jawatan" maxlength="60" placeholder="cth: Pegawai Perubatan / Ketua Klinik"></div>
+     <div><label>Jawatan</label><select name="jawatan"><option value="">— pilih —</option><option>Pegawai Perubatan (MO)</option><option>Pakar Perubatan Keluarga (FMS)</option><option>Ketua Klinik / Pegawai Perubatan Yang Menjaga</option><option>Penolong Pegawai Perubatan</option><option>Penyelia / Ketua Jururawat</option><option>Pentadbiran / Kerani</option><option>Lain-lain</option></select><input name="jawatanLain" class="hidden" maxlength="60" placeholder="Nyatakan jawatan anda" aria-label="Nyatakan jawatan anda" style="margin-top:8px"></div>
     </div>
     <div class="row2">
      <div><label>Emel *</label><input name="emel" type="email" required maxlength="100" autocomplete="email"><div class="hint">Digunakan sebagai akaun log masuk admin.</div></div>
@@ -231,6 +231,9 @@ const firebaseConfig = {
 const NEGERI = ["Johor","Kedah","Kelantan","Melaka","Negeri Sembilan","Pahang","Perak","Perlis","Pulau Pinang","Sabah","Sarawak","Selangor","Terengganu","WP Kuala Lumpur","WP Labuan","WP Putrajaya"];
 const $ = s => document.querySelector(s);
 const f = $("#f");
+/* Jawatan: "Lain-lain" membuka ruangan menaip */
+const jwSync = () => f.jawatanLain.classList.toggle("hidden", f.jawatan.value !== "Lain-lain");
+f.jawatan.addEventListener("change", () => { jwSync(); if (f.jawatan.value === "Lain-lain") f.jawatanLain.focus(); }); addEventListener("pageshow", jwSync);
 f.negeri.insertAdjacentHTML("beforeend", NEGERI.map(n => `<option>${n}</option>`).join(""));
 const KOD_RE = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/klinik kesihatan/g, "kk").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -310,7 +313,7 @@ let DATA = null;
 function formData() {
   const kod = f.kod.value.trim().toLowerCase();
   return { namaKlinik: f.namaKlinik.value.trim(), singkatan: f.singkatan.value.trim(), negeri: f.negeri.value, kod,
-    bilMO: Math.round(Number(f.bilMO.value)), pakej: f.pakej.value, nama: f.nama.value.trim(), jawatan: f.jawatan.value.trim(),
+    bilMO: Math.round(Number(f.bilMO.value)), pakej: f.pakej.value, nama: f.nama.value.trim(), jawatan: (f.jawatan.value === "Lain-lain" && f.jawatanLain.value.trim()) || f.jawatan.value,
     emel: f.emel.value.trim().toLowerCase(), telefon: f.telefon.value.trim(), jenis: Number(f.tempoh.value) ? "langganan" : "percubaan", tempoh: Number(f.tempoh.value), jumlah: choice().j,
     catatan: f.catatan.value.trim(), status: "baru" };
 }
