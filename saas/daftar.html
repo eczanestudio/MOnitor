@@ -110,7 +110,10 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
 @media(max-width:640px){#doneCard .big{margin:0 -16px 16px}}
 </style>
 <style>.ezs{font-size:11px;letter-spacing:.04em;opacity:.75;text-align:center}.ezs b{font-weight:800;letter-spacing:.02em}.ez1{color:#0b7f8a;font-weight:800}.ez2{color:#374151;font-weight:800}</style>
-<style>.otp-ph{display:flex;align-items:center;gap:10px;justify-content:center;font-size:20px;font-weight:800;letter-spacing:.04em;padding:14px;margin:6px 0 14px;border-radius:14px;background:#eefaf7;border:1px solid #cdeee3;color:#0b5e57}.otp-ph .ic{width:22px;height:22px}.otp-in{text-align:center;font-size:26px!important;font-weight:800;letter-spacing:.5em;padding:12px!important}.done-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 8px;text-decoration:none}</style>
+<style>.otp-ph{display:flex;align-items:center;gap:10px;justify-content:center;font-size:20px;font-weight:800;letter-spacing:.04em;padding:14px;margin:6px 0 14px;border-radius:14px;background:#eefaf7;border:1px solid #cdeee3;color:#0b5e57}.otp-ph .ic{width:22px;height:22px}.otp-in{text-align:center;font-size:26px!important;font-weight:800;letter-spacing:.5em;padding:12px!important}.done-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 8px;text-decoration:none}input.bad,input.bad:focus{border-color:#dc2626;background:#fef2f2;box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+.ferr{color:#b91c1c;font-size:12.5px;font-weight:600;margin-top:5px}
+.ferr:empty{display:none}
+</style>
 </head>
 <body>
 <div id="moSplash" aria-hidden="true"><style>#moSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:linear-gradient(140deg,#063d4d 0%,#087f8c 60%,#1aa2a0 100%);color:#fff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;transition:opacity .5s,visibility .5s}#moSplash.out{opacity:0;visibility:hidden}#moSplash .sp{text-align:center;padding:24px}#moSplash svg{width:84px;height:84px;padding:16px;border-radius:24px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 18px 40px rgba(0,0,0,.18);animation:moPop .8s cubic-bezier(.2,1.4,.4,1) both}#moSplash h1{margin:18px 0 4px;font-size:38px;letter-spacing:.01em;animation:moUp .7s .25s both}#moSplash p{margin:0;color:#bfeef0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;animation:moUp .7s .4s both}#moSplash .sb{margin:8px 0 0;font-size:14px;color:#e6f6f7;animation:moUp .7s .55s both}#moSplash .bar{width:200px;height:4px;margin:28px auto 0;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}#moSplash .bar i{display:block;height:100%;width:0;border-radius:9px;background:#9ff0e0;animation:moBar 3s linear forwards}@keyframes moPop{from{transform:scale(.6);opacity:0}}@keyframes moUp{from{transform:translateY(12px);opacity:0}}@keyframes moBar{to{width:100%}}</style><div class="sp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><h1>MOnitor</h1><p>Sistem pengurusan MO klinik kesihatan di Malaysia</p><div class="sb">Borang Pendaftaran</div><div class="bar"><i></i></div></div><script>setTimeout(function(){var e=document.getElementById("moSplash");if(!e)return;e.classList.add("out");setTimeout(function(){e.remove()},600)},3000)</script></div>
@@ -145,8 +148,8 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
      <div><label>Jawatan</label><select name="jawatan"><option value="">— pilih —</option><option>Pegawai Perubatan (MO)</option><option>Pakar Perubatan Keluarga (FMS)</option><option>Ketua Klinik / Pegawai Perubatan Yang Menjaga</option><option>Penolong Pegawai Perubatan</option><option>Penyelia / Ketua Jururawat</option><option>Pentadbiran / Kerani</option><option>Lain-lain</option></select><input name="jawatanLain" class="hidden" maxlength="60" placeholder="Nyatakan jawatan anda" aria-label="Nyatakan jawatan anda" style="margin-top:8px"></div>
     </div>
     <div class="row2">
-     <div><label>Emel *</label><input name="emel" type="email" required maxlength="100" autocomplete="email"><div class="hint">Digunakan sebagai akaun log masuk admin.</div></div>
-     <div><label>No. telefon (WhatsApp) *</label><input name="telefon" type="tel" required maxlength="20" placeholder="012-3456789" autocomplete="tel"><div class="hint">Contoh: 012-3456789. Nombor mesti aktif di WhatsApp.</div></div>
+     <div><label>Emel *</label><input name="emel" type="email" required maxlength="100" autocomplete="email" aria-describedby="eEmel"><div class="ferr" id="eEmel" role="alert"></div><div class="hint">Digunakan sebagai akaun log masuk admin.</div></div>
+     <div><label>No. telefon (WhatsApp) *</label><input name="telefon" type="tel" required maxlength="20" placeholder="012-3456789" autocomplete="tel" aria-describedby="eTel"><div class="ferr" id="eTel" role="alert"></div><div class="hint">Contoh: 012-3456789. Nombor mesti aktif di WhatsApp.</div></div>
     </div>
    </fieldset>
    <fieldset><legend><span class="step">3</span>Pilih pakej</legend>
@@ -304,14 +307,31 @@ drawPlans();
 let PAY = {};
 getFb().then(async x => { try { const p = await x.getDoc(x.doc(x.db, "publicConfig", "payment")); if (p.exists()) PAY = p.data(); } catch (e) { console.warn("payment", e); } }).catch(() => {});
 getFb().then(async x => { try { const d = await x.getDoc(x.doc(x.db, "publicConfig", "plans")); if (d.exists()) { const v = d.data(); if (Array.isArray(v.pakej) && v.pakej.length) PLANS = v.pakej; if (v.hariPercubaan) TRIAL = Number(v.hariPercubaan); drawPlans(); suggestPk(); } } catch (e) { console.warn("plans", e); } }).catch(() => {});
-/* Kemaskan no. Malaysia kepada 012-3456789 (terima +60, 60, tanpa 0, +60 0…); "" jika tidak sah */
+/* No. Malaysia: 0…, 60… atau +60… sahaja → 012-3456789; "" jika format salah */
 const phoneFix = t => {
-  const d = String(t || "").replace(/\D/g, "").replace(/^0*60/, "").replace(/^0+/, "");
+  t = String(t || "").trim(); if (!/^\+?[\d\s()-]+$/.test(t)) return "";
+  let d = t.replace(/\D/g, "");
+  if (d.startsWith("60")) d = d.slice(2); else if (d[0] === "0" && t[0] !== "+") d = d.slice(1); else return "";
   if (/^(1[02-46-9]\d{7}|1[15]\d{8})$/.test(d)) return "0" + d.slice(0, 2) + "-" + d.slice(2);
   if (/^(3\d{8}|[4-79]\d{7})$/.test(d)) return "0" + d[0] + "-" + d.slice(1);
   return /^8\d{7}$/.test(d) ? "0" + d.slice(0, 2) + "-" + d.slice(2) : "";
 };
-f.telefon.addEventListener("change", () => { const t = phoneFix(f.telefon.value); if (t) f.telefon.value = t; });
+const emailOk = t => /^[a-z0-9_%+-]+(\.[a-z0-9_%+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(String(t).trim());
+/* Semakan medan: merah + mesej apabila format salah (kosong dikendalikan oleh "required") */
+const CHECKS = [
+  [f.emel, $("#eEmel"), emailOk, "Format emel salah. Contoh: nama@gmail.com"],
+  [f.telefon, $("#eTel"), t => !!phoneFix(t), "Format nombor salah. Contoh: 012-3456789"]
+];
+const checkField = ([el, box, ok, teks]) => {
+  const bad = !!el.value.trim() && !ok(el.value);
+  el.classList.toggle("bad", bad); el.setAttribute("aria-invalid", bad); if (box.textContent !== (bad ? teks : "")) box.textContent = bad ? teks : "";
+  return !bad;
+};
+for (const c of CHECKS) {
+  const semak = () => { if (checkField(c) && c[0] === f.telefon && f.telefon.value.trim()) f.telefon.value = phoneFix(f.telefon.value); };
+  c[0].addEventListener("blur", semak); c[0].addEventListener("change", semak);
+  c[0].addEventListener("input", () => { if (c[0].classList.contains("bad")) checkField(c); });
+}
 
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const phoneWa = t => { let d = String(t || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "6" + d; return d; };
@@ -328,11 +348,12 @@ f.onsubmit = async e => {
   e.preventDefault();
   const msg = $("#msg"); msg.classList.add("hidden");
   const err = t => { msg.textContent = t; msg.classList.remove("hidden"); };
+  const salah = CHECKS.filter(c => !checkField(c));
+  if (salah.length) { salah[0][0].focus(); return err(salah.map(c => c[3]).join(" · ")); }
   if (!f.checkValidity()) { f.reportValidity(); return; }
   if (f.website.value) return; // perangkap bot
   const kod = f.kod.value.trim().toLowerCase();
   if (kod && !KOD_RE.test(kod)) return err("Kod pautan tidak sah.");
-  if (!phoneFix(f.telefon.value)) return err("No. telefon tidak sah. Masukkan satu nombor Malaysia, contoh: 012-3456789.");
   const pk = PLANS.find(p => p.id === f.pakej.value); if (!pk) return err("Sila pilih pakej.");
   if (Number(f.bilMO.value) > pk.maxMO && pk !== PLANS[PLANS.length - 1]) return err(`${pk.nama} hanya untuk hingga ${pk.maxMO} MO. Sila pilih pakej yang sesuai.`);
   const last = Number(localStorage.getItem("jmo-daftar-t") || 0);
