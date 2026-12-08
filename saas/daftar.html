@@ -146,7 +146,7 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
     </div>
     <div class="row2">
      <div><label>Emel *</label><input name="emel" type="email" required maxlength="100" autocomplete="email"><div class="hint">Digunakan sebagai akaun log masuk admin.</div></div>
-     <div><label>No. telefon (WhatsApp) *</label><input name="telefon" required maxlength="20" placeholder="012-3456789" autocomplete="tel"></div>
+     <div><label>No. telefon (WhatsApp) *</label><input name="telefon" type="tel" required maxlength="20" placeholder="012-3456789" autocomplete="tel"><div class="hint">Contoh: 012-3456789. Nombor mesti aktif di WhatsApp.</div></div>
     </div>
    </fieldset>
    <fieldset><legend><span class="step">3</span>Pilih pakej</legend>
@@ -304,7 +304,14 @@ drawPlans();
 let PAY = {};
 getFb().then(async x => { try { const p = await x.getDoc(x.doc(x.db, "publicConfig", "payment")); if (p.exists()) PAY = p.data(); } catch (e) { console.warn("payment", e); } }).catch(() => {});
 getFb().then(async x => { try { const d = await x.getDoc(x.doc(x.db, "publicConfig", "plans")); if (d.exists()) { const v = d.data(); if (Array.isArray(v.pakej) && v.pakej.length) PLANS = v.pakej; if (v.hariPercubaan) TRIAL = Number(v.hariPercubaan); drawPlans(); suggestPk(); } } catch (e) { console.warn("plans", e); } }).catch(() => {});
-const phoneOk = t => { const d = String(t).replace(/\D/g, ""); return d.length >= 9 && d.length <= 13; };
+/* Kemaskan no. Malaysia kepada 012-3456789 (terima +60, 60, tanpa 0, +60 0…); "" jika tidak sah */
+const phoneFix = t => {
+  const d = String(t || "").replace(/\D/g, "").replace(/^0*60/, "").replace(/^0+/, "");
+  if (/^(1[02-46-9]\d{7}|1[15]\d{8})$/.test(d)) return "0" + d.slice(0, 2) + "-" + d.slice(2);
+  if (/^(3\d{8}|[4-79]\d{7})$/.test(d)) return "0" + d[0] + "-" + d.slice(1);
+  return /^8\d{7}$/.test(d) ? "0" + d.slice(0, 2) + "-" + d.slice(2) : "";
+};
+f.telefon.addEventListener("change", () => { const t = phoneFix(f.telefon.value); if (t) f.telefon.value = t; });
 
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const phoneWa = t => { let d = String(t || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "6" + d; return d; };
@@ -314,7 +321,7 @@ function formData() {
   const kod = f.kod.value.trim().toLowerCase();
   return { namaKlinik: f.namaKlinik.value.trim(), singkatan: f.singkatan.value.trim(), negeri: f.negeri.value, kod,
     bilMO: Math.round(Number(f.bilMO.value)), pakej: f.pakej.value, nama: f.nama.value.trim(), jawatan: (f.jawatan.value === "Lain-lain" && f.jawatanLain.value.trim()) || f.jawatan.value,
-    emel: f.emel.value.trim().toLowerCase(), telefon: f.telefon.value.trim(), jenis: Number(f.tempoh.value) ? "langganan" : "percubaan", tempoh: Number(f.tempoh.value), jumlah: choice().j,
+    emel: f.emel.value.trim().toLowerCase(), telefon: phoneFix(f.telefon.value), jenis: Number(f.tempoh.value) ? "langganan" : "percubaan", tempoh: Number(f.tempoh.value), jumlah: choice().j,
     catatan: f.catatan.value.trim(), status: "baru" };
 }
 f.onsubmit = async e => {
@@ -325,7 +332,7 @@ f.onsubmit = async e => {
   if (f.website.value) return; // perangkap bot
   const kod = f.kod.value.trim().toLowerCase();
   if (kod && !KOD_RE.test(kod)) return err("Kod pautan tidak sah.");
-  if (!phoneOk(f.telefon.value)) return err("No. telefon tidak sah.");
+  if (!phoneFix(f.telefon.value)) return err("No. telefon tidak sah. Masukkan satu nombor Malaysia, contoh: 012-3456789.");
   const pk = PLANS.find(p => p.id === f.pakej.value); if (!pk) return err("Sila pilih pakej.");
   if (Number(f.bilMO.value) > pk.maxMO && pk !== PLANS[PLANS.length - 1]) return err(`${pk.nama} hanya untuk hingga ${pk.maxMO} MO. Sila pilih pakej yang sesuai.`);
   const last = Number(localStorage.getItem("jmo-daftar-t") || 0);
