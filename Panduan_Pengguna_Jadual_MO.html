@@ -190,7 +190,7 @@ ul.chk pre{cursor:text}
     <li data-k="e2" class="hot"><span class="tag w">WAJIB</span> <b>Muat turun senarai PIN awal</b> sebelum menutup tetingkap (dipaparkan sekali sahaja).</li>
     <li data-k="e3"><span class="tag w">WAJIB</span> Berikan PIN kepada setiap MO <b>secara peribadi</b> (tekan butang <span class="ui">WhatsApp</span> pada baris MO dalam tetingkap keputusan import), kemudian <b>padam fail PIN</b>. Jangan hantar ke kumpulan WhatsApp.</li>
     <li data-k="e4"><span class="tag w">WAJIB</span> Semak <b>baki CRK/CTR</b> dan <b>urutan giliran</b> setiap MO (butang Edit).</li>
-    <li data-k="e5"><span class="tag d">Disyorkan</span> Tetapan → <b>Penunjuk giliran</b>: pilih MO pertama untuk FEV dan KIA.</li>
+    <li data-k="e5"><span class="tag d">Disyorkan</span> Tetapan → <b>Penunjuk giliran</b>: pilih MO pertama untuk FEV dan KIA. Hanya perlu jika anda menjana jadual dengan <b>Giliran automatik</b>.</li>
     <li data-k="e6"><span class="tag d">Disyorkan</span> Minta setiap MO log masuk, tukar PIN, dan kemas kini nombor telefon.</li>
   </ul>
 
@@ -293,18 +293,26 @@ ul.chk pre{cursor:text}
   <figure><img src="panduan_img/14-jadual-bulanan.png" width="1280" height="860" loading="lazy" decoding="async" alt="Jadual bulanan"><figcaption>Jadual Bulanan (paparan admin).</figcaption></figure>
   <ol class="steps">
     <li>Menu <span class="ui">Jadual Bulanan</span> → pilih bulan dengan ‹ ›.</li>
-    <li>Tekan <span class="ui">Jana Jadual</span>. Secara lalai, semua MO diisi <b>OPD</b> pada setiap hari bekerja; hujung minggu dan cuti umum dibiarkan kosong, dan cuti yang diluluskan dikekalkan. Untuk agihan FEV dan KIA secara bergilir, tukar <span class="ui">Cara isi jadual</span> kepada <b>Giliran automatik</b>. Kemudian tekan <span class="ui">Simpan Draf</span>.</li>
-    <li>Semak jadual. Sel berwarna merah/amaran menunjukkan kekurangan staf.</li>
-    <li>Ubah sel secara manual jika perlu (lihat bawah).</li>
+    <li>Tekan <span class="ui">Jana Jadual</span>. Secara lalai, semua MO yang bertugas diisi <b>OPD</b> pada setiap hari bekerja; hujung minggu dan cuti umum dibiarkan kosong, dan cuti yang diluluskan dikekalkan. Untuk agihan FEV dan KIA secara bergilir, tukar <span class="ui">Cara isi jadual</span> kepada <b>Giliran automatik</b>.</li>
+    <li>Baca amaran dalam tetingkap itu: <b>MO yang akan ditanda OFF</b> (belum mula atau sudah tamat bertugas) dan sesi yang <b>kurang staf</b>. Jika semuanya betul, tekan <span class="ui">Simpan Draf</span>.</li>
+    <li>Semak jadual, kemudian klik sel untuk menetapkan FEV, KIA dan tugas lain (lihat bawah).</li>
     <li>Tekan <span class="ui">Terbitkan</span> — barulah MO boleh melihat jadual. Makluman WA boleh dihantar.</li>
   </ol>
-  <h3>Edit sel / tetapkan pengganti</h3>
-  <figure><img src="panduan_img/15-edit-sel.webp" width="1280" height="900" loading="lazy" decoding="async" alt="Edit sel"><figcaption>Klik mana-mana sel untuk menukar kod tugas atau menambah catatan.</figcaption></figure>
+  <div class="box warn"><b>Semua MO ditanda OFF?</b>Sistem menanda OFF pada hari sebelum <b>Tarikh mula</b> atau selepas <b>Tarikh tamat</b> seorang MO. Tekan <span class="ui">Batal</span>, betulkan tarikh di <span class="ui">Senarai MO</span> → <span class="ui">Edit</span>, kemudian jana semula.</div>
+  <h3>Cara membaca sel jadual</h3>
   <ul>
+    <li><b>Satu kod</b>: tugasan yang sama pagi dan petang.</li>
+    <li><b>Dua kod</b>: kod atas ialah tugasan pagi, kod bawah ialah tugasan petang. Di komputer, letakkan tetikus pada sel untuk melihat butirannya.</li>
+    <li><b>Ikon pensel</b> di penjuru sel: tugasan itu pernah diubah selepas jadual dijana.</li>
+  </ul>
+  <h3>Edit sel / tetapkan pengganti</h3>
+  <figure><img src="panduan_img/15-edit-sel.png" width="1280" height="900" loading="lazy" decoding="async" alt="Edit sel"><figcaption>Klik mana-mana sel untuk menukar kod tugas atau menambah catatan.</figcaption></figure>
+  <ul>
+    <li>Pilih <b>Tugasan Pagi</b> dan <b>Tugasan Petang</b>. Jika kedua-duanya sama, tanda <span class="ui">Petang sama seperti pagi</span>; senarai petang akan disembunyikan.</li>
     <li>Tugasan <b>selain OPD</b> dikunci secara automatik apabila disimpan, supaya tidak berubah apabila jadual dijana semula. Untuk membuka kunci, tukar semula tugasan kepada OPD.</li>
     <li>Sistem menyimpan <b>sandaran automatik</b> setiap kali jadual dijana semula — boleh dipulihkan jika tersilap.</li>
   </ul>
-  <div class="box warn"><b>Jana semula selepas terbit?</b>Sel yang tidak dikunci akan ditimpa. Tugasan selain OPD yang anda simpan sendiri dikunci secara automatik dan tidak akan ditimpa.</div>
+  <div class="box warn"><b>Jana semula selepas terbit?</b>Tekan <span class="ui">Tarik Balik Penerbitan</span> dahulu. Sel yang tidak dikunci akan ditimpa. Tugasan selain OPD yang anda simpan sendiri dikunci secara automatik dan tidak akan ditimpa.</div>
 </section>
 
 <section id="ad-cuti" data-r="a">
@@ -334,7 +342,7 @@ ul.chk pre{cursor:text}
   <figure><img src="panduan_img/20-tambah-mo.webp" width="1280" height="900" loading="lazy" decoding="async" alt="Tambah MO"><figcaption>Borang Tambah MO.</figcaption></figure>
   <ol class="steps">
     <li>Tekan <span class="ui">+ Tambah MO</span>.</li>
-    <li>Isi nama, emel (sebagai ID akaun), telefon, tarikh mula, baki CRK/CTR.</li>
+    <li>Isi nama, emel (sebagai ID akaun), telefon, tarikh mula, baki CRK/CTR. <b>Tarikh mula</b> ialah tarikh MO mula bertugas; hari sebelumnya ditanda OFF dalam jadual.</li>
     <li>Sistem menjana <b>PIN awal</b> — berikan kepada MO secara peribadi. MO akan menukarnya semasa log masuk pertama.</li>
   </ol>
   <h3 id="csv">Import ramai MO sekaligus — guna Template CSV ⭐</h3>
@@ -350,7 +358,7 @@ ul.chk pre{cursor:text}
   <figure><img src="panduan_img/21-import-mo.webp" width="1280" height="900" loading="lazy" decoding="async" alt="Import MO"><figcaption>Import MO (pukal): tampal data, semak pratonton, cipta akaun.</figcaption></figure>
   <ol class="steps">
     <li>Tekan <span class="ui">Template CSV</span> untuk muat turun templat. Buka dalam Excel / Google Sheets.</li>
-    <li>Padam baris contoh, isi satu MO setiap baris: <b>Nama, Emel</b>, Telefon, Tarikh mula (DD/MM/YYYY), CRK, CTR.</li>
+    <li>Padam baris contoh, isi satu MO setiap baris: <b>Nama, Emel</b>, Telefon, Tarikh mula (DD/MM/YYYY), CRK, CTR. Jika tarikh mula dikosongkan, sistem menggunakan <b>tarikh hari import</b>.</li>
     <li>Pilih semua sel (termasuk tajuk) → <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
     <li>Tekan <span class="ui">Import MO</span> → tampal (<kbd>Ctrl</kbd>+<kbd>V</kbd>) dalam kotak.</li>
     <li>Semak pratonton. Baris merah (emel tidak sah / berulang) akan dilangkau.</li>
@@ -378,7 +386,7 @@ ul.chk pre{cursor:text}
     <tr><th>Bahagian</th><th>Kegunaan</th></tr>
     <tr><td>Jenis tugas</td><td>Kod (OPD, FEV, KIA…), warna, dan minimum staf setiap sesi.</td></tr>
     <tr><td>Cuti umum</td><td>Tambah/padam tarikh. Butang <span class="ui">Import Perak 2027</span> mengisi cuti umum negeri Perak — <b>klinik di negeri lain perlu menambah cuti negeri sendiri secara manual</b>.</td></tr>
-    <tr><td>Penunjuk giliran</td><td>Pilih MO seterusnya untuk giliran FEV / KIA.</td></tr>
+    <tr><td>Penunjuk giliran</td><td>Pilih MO seterusnya untuk giliran FEV / KIA. Digunakan oleh <b>Giliran automatik</b> sahaja.</td></tr>
     <tr><td>Polisi cuti</td><td>Had MO bercuti serentak.</td></tr>
     <tr><td>Template WhatsApp</td><td>Teks mesej makluman jadual, cuti, tukar sesi.</td></tr>
     <tr><td>Sandaran</td><td><span class="ui">Eksport sandaran (JSON)</span> — buat sekurang-kurangnya sebulan sekali.</td></tr>
@@ -475,6 +483,7 @@ ul.chk pre{cursor:text}
 <section id="faq" data-r="all">
   <h2><span class="n">17</span> Soalan lazim &amp; penyelesaian masalah</h2>
   <details><summary>Saya tidak nampak jadual bulan depan.</summary>Admin belum <b>menerbitkan</b> jadual bulan tersebut. Jadual draf hanya dilihat admin.</details>
+  <details><summary>Saya jana jadual tetapi semua MO ditanda OFF.</summary><b>Tarikh mula</b> MO selepas bulan yang dijana, atau <b>Tarikh tamat</b> sebelum bulan itu. Betulkan di <span class="ui">Senarai MO</span> → <span class="ui">Edit</span>, kemudian jana semula. Lihat <a href="#ad-jadual">Bab 8</a>.</details>
   <details><summary>Nama saya tiada di skrin log masuk.</summary>Minta admin semak akaun anda aktif dan tekan <span class="ui">Segerak senarai log masuk</span>.</details>
   <details><summary>PIN salah / akaun dikunci sementara.</summary>Selepas beberapa cubaan salah, sistem menyekat cubaan log masuk sementara. Tunggu beberapa minit, atau tekan <span class="ui">Lupa PIN?</span> untuk menerima pautan set semula melalui emel.</details>
   <details><summary>Permohonan cuti ditolak automatik.</summary>Mungkin baki cuti tidak mencukupi atau had MO bercuti serentak telah penuh pada tarikh tersebut.</details>
