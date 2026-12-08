@@ -16,7 +16,7 @@ header.top .sp{flex:1}
 .tabs button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px}
 .tabs button.on{background:var(--teal);border-color:var(--teal)}
 .btnp{border:0;background:#fff;color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}
-.wrap{display:grid;grid-template-columns:270px 1fr;max-width:1240px;margin:0 auto;gap:26px;padding:24px 20px 80px}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1240px;margin:0 auto;gap:26px;padding:24px 20px 80px}
 nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 10px}
 nav.toc h4{margin:4px 10px 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 nav.toc a{display:block;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
@@ -46,7 +46,7 @@ ol.steps>li::before{content:counter(s);position:absolute;left:0;top:3px;width:30
 .box.tip{background:var(--tip);border-color:var(--tip-b)}
 .box.warn{background:var(--warn);border-color:var(--warn-b)}
 .box.danger{background:var(--danger);border-color:var(--danger-b)}
-.box b:first-child{display:block;margin-bottom:2px}
+.box>b:first-child{display:block;margin-bottom:2px}
 kbd,.ui{background:#eef3f5;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:13.5px;font-weight:600;white-space:nowrap}
 code{background:#eef3f5;padding:1px 6px;border-radius:5px;font-size:13.5px}
 pre{background:#0f2a33;color:#d7f3f6;padding:14px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.5}
@@ -81,7 +81,8 @@ ul.chk li.done::before{background:var(--tip-b);border-color:var(--tip-b);content
 ul.chk li.hot{border:2px solid var(--danger-b);background:#fff7f7}
 ul.chk li.hot.done{background:#eefaf5;border-color:var(--tip-b)}
 ul.chk pre{cursor:text}
-@media (max-width:900px){.wrap{grid-template-columns:1fr}nav.toc{position:static;max-height:none}main section{padding:20px 18px}header.top{flex-wrap:wrap}}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}nav.toc{position:static;max-height:none}main section{padding:20px 18px}header.top{flex-wrap:wrap}}
+@media (max-width:600px){.wrap{padding:16px 12px 80px}main section{padding:18px 14px;overflow-wrap:break-word}figure img,figure.pair img{max-width:100%!important}h2{flex-wrap:wrap}.role{margin-left:0}kbd,.ui{white-space:normal}th,td{padding:7px 8px}}
 @media print{ul.chk li::before{border-color:#333}.btnr{display:none}header.top,nav.toc,#totop,#zoom{display:none!important}.wrap{display:block;padding:0}main section{border:0;break-inside:auto;page-break-before:always;padding:0 0 10px}main section:first-child{page-break-before:auto}.hide{display:block!important}figure img{box-shadow:none;max-height:120mm;width:auto}figure{break-inside:avoid}body{background:#fff;font-size:11.5pt}}
 </style>
 </head>
@@ -212,7 +213,7 @@ ul.chk pre{cursor:text}
     <li>Masukkan <b>PIN 6 digit</b> anda, kemudian tekan <span class="ui">Log Masuk</span>.</li>
     <li><b>Kali pertama:</b> anda akan diminta menukar PIN awal (yang diberi admin) kepada PIN peribadi.</li>
   </ol>
-  <div class="box tip"><b>Lupa PIN?</b>Tekan <span class="ui">Lupa PIN?</span> — hubungi admin klinik. Admin boleh menetapkan semula PIN anda (Senarai MO → <span class="ui">Reset password</span>).</div>
+  <div class="box tip"><b>Lupa PIN?</b>Pilih nama anda, kemudian tekan <span class="ui">Lupa PIN?</span>. Pautan set semula dihantar ke <b>emel berdaftar</b> anda. Buka pautan itu, masukkan PIN 6 digit baharu sebagai kata laluan, kemudian log masuk dengan PIN tersebut. Jika emel tidak diterima, semak folder Spam atau hubungi admin klinik untuk memastikan emel berdaftar anda betul.</div>
   <div class="box warn"><b>Nama tiada dalam senarai?</b>Akaun anda belum didaftarkan atau senarai belum dikemas kini. Minta admin tekan <span class="ui">Segerak senarai log masuk</span>.</div>
   <p>Pautan kecil <span class="ui">Log masuk dengan emel</span> adalah untuk admin semasa persediaan awal atau jika ada masalah PIN.</p>
   <h3>Pasang di skrin utama telefon (pilihan)</h3>
@@ -364,7 +365,7 @@ ul.chk pre{cursor:text}
   <table>
     <tr><th>Butang</th><th>Fungsi</th></tr>
     <tr><td><span class="ui">Edit</span></td><td>Ubah nama, telefon, urutan giliran, baki cuti, status aktif, tarikh tamat (MO berpindah).</td></tr>
-    <tr><td><span class="ui">Reset password</span></td><td>Tetapkan PIN baharu untuk MO yang lupa PIN.</td></tr>
+    <tr><td><span class="ui">Reset password</span></td><td>Hantar pautan set semula PIN ke <b>emel berdaftar</b> MO. MO menetapkan PIN 6 digit baharu sendiri melalui pautan itu; admin tidak melihat atau menetapkan PIN tersebut.</td></tr>
     <tr><td><span class="ui">Segerak senarai log masuk</span></td><td>Kemas kini senarai nama di skrin log masuk (selepas tambah/nyahaktif MO).</td></tr>
   </table>
   <div class="box tip"><b>MO berpindah / berhenti</b>Jangan padam — tetapkan <b>tarikh tamat</b> atau nyahaktifkan, supaya rekod jadual lama kekal.</div>
@@ -475,7 +476,7 @@ ul.chk pre{cursor:text}
   <h2><span class="n">17</span> Soalan lazim &amp; penyelesaian masalah</h2>
   <details><summary>Saya tidak nampak jadual bulan depan.</summary>Admin belum <b>menerbitkan</b> jadual bulan tersebut. Jadual draf hanya dilihat admin.</details>
   <details><summary>Nama saya tiada di skrin log masuk.</summary>Minta admin semak akaun anda aktif dan tekan <span class="ui">Segerak senarai log masuk</span>.</details>
-  <details><summary>PIN salah / akaun dikunci sementara.</summary>Selepas beberapa cubaan salah, sistem menyekat cubaan log masuk sementara. Tunggu beberapa minit, atau minta admin reset PIN.</details>
+  <details><summary>PIN salah / akaun dikunci sementara.</summary>Selepas beberapa cubaan salah, sistem menyekat cubaan log masuk sementara. Tunggu beberapa minit, atau tekan <span class="ui">Lupa PIN?</span> untuk menerima pautan set semula melalui emel.</details>
   <details><summary>Permohonan cuti ditolak automatik.</summary>Mungkin baki cuti tidak mencukupi atau had MO bercuti serentak telah penuh pada tarikh tersebut.</details>
   <details><summary>Jadual tidak dikemas kini selepas cuti diluluskan.</summary>Muat semula halaman (tarik ke bawah di telefon / F5 di komputer). Jika masih, maklumkan admin.</details>
   <details><summary>Butang WhatsApp tidak membuka apa-apa.</summary>Pastikan WhatsApp dipasang (atau WhatsApp Web dibuka) dan nombor telefon MO dalam format betul.</details>
