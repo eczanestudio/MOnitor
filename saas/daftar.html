@@ -327,7 +327,7 @@ const phoneFix = t => {
   t = String(t || "").trim(); if (!/^\+?[\d\s()-]+$/.test(t)) return "";
   let d = t.replace(/\D/g, "");
   if (d.startsWith("60")) d = d.slice(2); else if (d[0] === "0" && t[0] !== "+") d = d.slice(1); else return "";
-  if (/^1\d{8,9}$/.test(d)) return "0" + d.slice(0, 2) + "-" + d.slice(2);
+  if (/^(1[02-46-9]\d{7,8}|1[15]\d{8})$/.test(d)) return "0" + d.slice(0, 2) + "-" + d.slice(2);
   if (/^(3\d{8}|[4-79]\d{7})$/.test(d)) return "0" + d[0] + "-" + d.slice(1);
   return /^8\d{7}$/.test(d) ? "0" + d.slice(0, 2) + "-" + d.slice(2) : "";
 };
