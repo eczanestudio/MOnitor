@@ -62,6 +62,9 @@ export default {
 const fail = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const phoneWa = t => { let d = String(t || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "6" + d; return d; };
 const val = v => v == null ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? Number(v.integerValue) : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "timestampValue" in v ? v.timestampValue : null;
+/* Ucapan mengikut waktu Malaysia: 12 tengah malam–11:59 pagi, 12–1:59 tengah hari, 2–6:59 petang, 7–11:59 malam */
+const ucapan = (t = Date.now()) => { const h = new Date(+t + 8 * 3600e3).getUTCHours(); return "Selamat " + (h < 12 ? "Pagi" : h < 14 ? "Tengah Hari" : h < 19 ? "Petang" : "Malam"); };
+const salam = (nama, t) => `Assalamualaikum dan ${ucapan(t)} ${nama}`;
 const money = n => "RM" + Number(n || 0).toFixed(2);
 
 async function fonnte(env, target, message) {
@@ -165,7 +168,7 @@ async function renew(env, b) {
 function appMsg(g, id) {
   const no = g("noPesanan") || id.slice(0, 8).toUpperCase(), tempoh = Number(g("tempoh") || 0), paid = tempoh > 0;
   const pakej = { p1: "Pakej 1", p2: "Pakej 2", p3: "Pakej 3" }[g("pakej")] || g("pakej");
-  const msgApp = [`Salam ${g("nama")},`, "", `Terima kasih. Tempahan *MOnitor* anda telah diterima.`, "",
+  const msgApp = [`${salam(g("nama"))},`, "", `Terima kasih. Tempahan *MOnitor* anda telah diterima.`, "",
     `No. pesanan: *${no}*`, `Klinik: ${g("namaKlinik")}`, `Pakej: ${pakej} · ${paid ? tempoh + " bulan" : "Percubaan percuma"}`,
     paid ? `Jumlah dibayar: *${money(g("jumlah"))}*` : null, "",
     paid ? "Kami akan menyemak bayaran anda dan *mengesahkan dalam masa 24 jam*. Selepas disahkan, anda akan menerima pautan sistem dan PIN admin melalui WhatsApp ini."
@@ -328,7 +331,7 @@ async function trial(env, b) {
 
   const link = (env.APP_URL || "https://eczanestudio.github.io/MOnitor/saas/app.html") + "?k=" + cid;
   const fmtD = d => d.toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
-  const msg = [`Salam ${nama},`, "", `Akaun *MOnitor* untuk *${g("namaKlinik")}* telah disediakan.`, "", `🔗 *Pautan sistem:*\n${link}`,
+  const msg = [`${salam(nama)},`, "", `Akaun *MOnitor* untuk *${g("namaKlinik")}* telah disediakan.`, "", `🔗 *Pautan sistem:*\n${link}`,
     `\n👤 *Log masuk admin*\nNama: ${nama}\nPIN sementara: *${pin}*\n_(Anda akan diminta menukar PIN semasa log masuk pertama. Jangan kongsi PIN ini.)_`,
     `\n🎁 Tempoh percubaan percuma hingga *${fmtD(tamat)}*.`, "", "Langkah seterusnya: log masuk → tukar PIN → ikut senarai semak *Setup Awal* dalam nota panduan.", `📘 *Nota panduan pengguna:*\n${env.GUIDE_URL || "https://eczanestudio.github.io/MOnitor/Panduan_Pengguna_Jadual_MO.html"}#setup`, "", "Terima kasih."].join("\n");
   let sent = false, why = ""; try { await fonnte(env, tel, msg); sent = true; } catch (e) { why = String(e.message || e); }
@@ -365,11 +368,11 @@ function remindMsg(kind, c, b, link) {
   const nm = b.namaAdmin || "Tuan/Puan", kl = c.nama || c.id;
   const tgl = new Date(Date.parse(c.tamat)).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
   const L = `\n\n🔗 *Halaman Langganan:*\n${link}`;
-  if (kind === "t1") return `Salam ${nm} 👋\n\nTempoh percubaan *MOnitor* untuk *${kl}* akan tamat *esok (${tgl})*.\n\nUntuk terus menggunakan sistem tanpa gangguan, pilih pakej dan tempoh langganan di halaman Langganan.${L}`;
-  if (kind === "t0") return `Salam ${nm} 👋\n\nTempoh percubaan *MOnitor* untuk *${kl}* tamat *hari ini (${tgl})*.\n\nSila pilih pakej langganan supaya jadual, cuti dan makluman MO boleh terus digunakan.${L}`;
-  if (kind === "p7") return `Salam ${nm} 👋\n\nLangganan *MOnitor* untuk *${kl}* akan tamat dalam *7 hari (${tgl})*.\n\nAnda boleh memperbaharui langganan sekarang di halaman Langganan.${L}`;
-  if (kind === "p1") return `Salam ${nm} 👋\n\nPeringatan: langganan *MOnitor* untuk *${kl}* akan tamat *esok (${tgl})*.\n\nJika sudah membayar, sila tekan *Saya telah bayar* di halaman Langganan.${L}`;
-  return `Salam ${nm},\n\nLangganan *MOnitor* untuk *${kl}* telah tamat pada *${tgl}*. Sistem masih boleh digunakan sepenuhnya dalam *tempoh tangguh ${Number(c.tangguhHari ?? 3)} hari*, selepas itu ia bertukar ke mod baca sahaja.\n\nSila perbaharui langganan untuk mengelakkan gangguan.${L}`;
+  if (kind === "t1") return `${salam(nm)} 👋\n\nTempoh percubaan *MOnitor* untuk *${kl}* akan tamat *esok (${tgl})*.\n\nUntuk terus menggunakan sistem tanpa gangguan, pilih pakej dan tempoh langganan di halaman Langganan.${L}`;
+  if (kind === "t0") return `${salam(nm)} 👋\n\nTempoh percubaan *MOnitor* untuk *${kl}* tamat *hari ini (${tgl})*.\n\nSila pilih pakej langganan supaya jadual, cuti dan makluman MO boleh terus digunakan.${L}`;
+  if (kind === "p7") return `${salam(nm)} 👋\n\nLangganan *MOnitor* untuk *${kl}* akan tamat dalam *7 hari (${tgl})*.\n\nAnda boleh memperbaharui langganan sekarang di halaman Langganan.${L}`;
+  if (kind === "p1") return `${salam(nm)} 👋\n\nPeringatan: langganan *MOnitor* untuk *${kl}* akan tamat *esok (${tgl})*.\n\nJika sudah membayar, sila tekan *Saya telah bayar* di halaman Langganan.${L}`;
+  return `${salam(nm)},\n\nLangganan *MOnitor* untuk *${kl}* telah tamat pada *${tgl}*. Sistem masih boleh digunakan sepenuhnya dalam *tempoh tangguh ${Number(c.tangguhHari ?? 3)} hari*, selepas itu ia bertukar ke mod baca sahaja.\n\nSila perbaharui langganan untuk mengelakkan gangguan.${L}`;
 }
 const KIND_LBL = { t1: "Percubaan tamat esok", t0: "Percubaan tamat hari ini", p7: "Langganan tamat 7 hari", p1: "Langganan tamat esok", g1: "Tempoh tangguh" };
 async function runReminders(env, { dry = false, force = false } = {}) {
