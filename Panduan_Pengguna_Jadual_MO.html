@@ -118,7 +118,7 @@ ul.chk pre{cursor:text}
   <table>
     <tr><th>Istilah</th><th>Maksud</th></tr>
     <tr><td>Sesi AM / PM</td><td>Pagi / petang. Setiap hari dibahagi kepada dua sesi.</td></tr>
-    <tr><td>Kod tugas</td><td>Contoh: OPD, FEV (Klinik Demam), KIA, dsb. Ditetapkan admin di Tetapan.</td></tr>
+    <tr><td>Kod tugas</td><td>Contoh: OPD, FEV (Klinik Demam), MCH (Kesihatan Ibu &amp; Anak, dahulu dipaparkan sebagai KIA; sesetengah gambar masih menunjukkan KIA), dsb. Ditetapkan admin di Tetapan.</td></tr>
     <tr><td>CRK / CTR</td><td>Cuti Rehat Khas / Cuti Tanpa Rekod (jenis cuti &amp; baki yang dijejak sistem).</td></tr>
     <tr><td>Draf / Terbit</td><td>Jadual draf hanya dilihat admin. Selepas <b>Terbitkan</b>, semua MO boleh melihatnya.</td></tr>
     <tr><td>PIN</td><td>6 digit nombor untuk log masuk. Setiap pengguna ada PIN sendiri.</td></tr>
@@ -178,7 +178,7 @@ ul.chk pre{cursor:text}
   <h3>Fasa A — Tetapan sistem <span class="tag w">PENTING</span></h3>
   <ul class="chk">
     <li data-k="d1" class="hot"><span class="tag w">WAJIB</span> <b>Tetapan → Cuti umum: masukkan cuti umum negeri anda.</b> Butang <span class="ui">Import Perak 2027</span> hanya untuk klinik di <b>Perak</b>. Klinik di negeri lain perlu menambah setiap tarikh secara manual (cuti kebangsaan + cuti negeri), untuk setiap tahun.</li>
-    <li data-k="d2"><span class="tag w">WAJIB</span> <b>Jenis tugas</b>: semak kod (OPD, FEV, KIA…), warna dan <b>minimum staf</b> setiap sesi mengikut keperluan klinik anda.</li>
+    <li data-k="d2"><span class="tag w">WAJIB</span> <b>Jenis tugas</b>: semak kod (OPD, FEV, MCH…), warna dan <b>minimum staf</b> setiap sesi mengikut keperluan klinik anda. <a href="#min-staf">Cara tetapkan</a></li>
     <li data-k="d3"><span class="tag d">Disyorkan</span> <b>Polisi cuti</b>: had MO bercuti serentak.</li>
     <li data-k="d4"><span class="tag d">Disyorkan</span> <b>Template WhatsApp</b>: sesuaikan teks mesej dan nama klinik.</li>
   </ul>
@@ -190,7 +190,7 @@ ul.chk pre{cursor:text}
     <li data-k="e2" class="hot"><span class="tag w">WAJIB</span> <b>Muat turun senarai PIN awal</b> sebelum menutup tetingkap (dipaparkan sekali sahaja).</li>
     <li data-k="e3"><span class="tag w">WAJIB</span> Berikan PIN kepada setiap MO <b>secara peribadi</b> (tekan butang <span class="ui">WhatsApp</span> pada baris MO dalam tetingkap keputusan import), kemudian <b>padam fail PIN</b>. Jangan hantar ke kumpulan WhatsApp.</li>
     <li data-k="e4"><span class="tag w">WAJIB</span> Semak <b>baki CRK/CTR</b> dan <b>urutan giliran</b> setiap MO (butang Edit).</li>
-    <li data-k="e5"><span class="tag d">Disyorkan</span> Tetapan → <b>Penunjuk giliran</b>: pilih MO pertama untuk FEV dan KIA. Hanya perlu jika anda menjana jadual dengan <b>Giliran automatik</b>.</li>
+    <li data-k="e5"><span class="tag d">Disyorkan</span> Tetapan → <b>Penunjuk giliran</b>: pilih MO pertama untuk FEV dan MCH. Hanya perlu jika anda menjana jadual dengan <b>Giliran automatik</b>.</li>
     <li data-k="e6"><span class="tag d">Disyorkan</span> Minta setiap MO log masuk, tukar PIN, dan kemas kini nombor telefon.</li>
   </ul>
 
@@ -254,7 +254,7 @@ ul.chk pre{cursor:text}
     <li>Isi <b>sebab</b> ringkas, kemudian <span class="ui">Hantar</span>.</li>
     <li>Status menjadi <b>Menunggu</b>. Selepas admin lulus, status menjadi <b>Lulus</b> dan jadual dikemas kini automatik.</li>
   </ol>
-  <div class="box tip"><b>Automatik</b>Sistem mengira bilangan hari (tidak termasuk hujung minggu &amp; cuti umum) dan memeriksa baki cuti anda. Jika anda bertugas FEV/KIA pada tarikh cuti, sistem mencari pengganti apabila cuti diluluskan.</div>
+  <div class="box tip"><b>Automatik</b>Sistem mengira bilangan hari (tidak termasuk hujung minggu &amp; cuti umum) dan memeriksa baki cuti anda. Jika anda bertugas FEV/MCH pada tarikh cuti, sistem mencari pengganti apabila cuti diluluskan.</div>
   <div class="box warn"><b>Had cuti serentak</b>Jika terlalu ramai MO bercuti pada tarikh sama, permohonan mungkin ditolak oleh sistem. Pilih tarikh lain atau berbincang dengan admin.</div>
 </section>
 
@@ -293,17 +293,17 @@ ul.chk pre{cursor:text}
   <figure><img src="panduan_img/14-jadual-bulanan.png" width="1280" height="860" loading="lazy" decoding="async" alt="Jadual bulanan"><figcaption>Jadual Bulanan (paparan admin).</figcaption></figure>
   <ol class="steps">
     <li>Menu <span class="ui">Jadual Bulanan</span> → pilih bulan dengan ‹ ›.</li>
-    <li>Tekan <span class="ui">Jana Jadual</span>. Secara lalai, semua MO yang bertugas diisi <b>OPD</b> pada setiap hari bekerja; hujung minggu dan cuti umum dibiarkan kosong, dan cuti yang diluluskan dikekalkan. Untuk agihan FEV dan KIA secara bergilir, tukar <span class="ui">Cara isi jadual</span> kepada <b>Giliran automatik</b>.</li>
+    <li>Tekan <span class="ui">Jana Jadual</span>. Secara lalai, semua MO yang bertugas diisi <b>OPD</b> pada setiap hari bekerja; hujung minggu dan cuti umum dibiarkan kosong, dan cuti yang diluluskan dikekalkan. Untuk agihan FEV dan MCH secara bergilir, tukar <span class="ui">Cara isi jadual</span> kepada <b>Giliran automatik</b>.</li>
     <li>Baca amaran dalam tetingkap itu: <b>MO yang akan ditanda OFF</b> (belum mula atau sudah tamat bertugas) dan sesi yang <b>kurang staf</b>. Jika semuanya betul, tekan <span class="ui">Simpan Draf</span>.</li>
-    <li>Semak jadual, kemudian klik sel untuk menetapkan FEV, KIA dan tugas lain (lihat bawah).</li>
+    <li>Semak jadual, kemudian klik sel untuk menetapkan FEV, MCH dan tugas lain (lihat bawah).</li>
     <li>Tekan <span class="ui">Terbitkan</span> — barulah MO boleh melihat jadual. Makluman WA boleh dihantar.</li>
   </ol>
   <div class="box warn"><b>Semua MO ditanda OFF?</b>Sistem menanda OFF pada hari sebelum <b>Tarikh mula</b> atau selepas <b>Tarikh tamat</b> seorang MO. Tekan <span class="ui">Batal</span>, betulkan tarikh di <span class="ui">Senarai MO</span> → <span class="ui">Edit</span>, kemudian jana semula.</div>
   <h3>Sambung giliran bulan lepas</h3>
-  <p>Gunakan <span class="ui">Sambung Giliran Bulan Lepas</span> jika FEV dan KIA bulan baharu perlu bermula dengan MO seterusnya.</p>
+  <p>Gunakan <span class="ui">Sambung Giliran Bulan Lepas</span> jika FEV dan MCH bulan baharu perlu bermula dengan MO seterusnya.</p>
   <ul>
-    <li>Sistem membaca FEV dan KIA terakhir dalam jadual bulan lepas, <b>termasuk yang anda edit</b>. Semua yang lain diisi OPD, kecuali cuti yang diluluskan.</li>
-    <li>Semak <b>MO pertama FEV</b> dan <b>MO pertama KIA</b> dalam tetingkap itu. Tukar jika perlu, kemudian tekan <span class="ui">Simpan Draf</span>.</li>
+    <li>Sistem membaca FEV dan MCH terakhir dalam jadual bulan lepas, <b>termasuk yang anda edit</b>. Semua yang lain diisi OPD, kecuali cuti yang diluluskan.</li>
+    <li>Semak <b>MO pertama FEV</b> dan <b>MO pertama MCH</b> dalam tetingkap itu. Tukar jika perlu, kemudian tekan <span class="ui">Simpan Draf</span>.</li>
     <li>Mesyuarat, kursus dan tugasan lain bulan lepas <b>tidak disalin</b>. Isi sendiri selepas draf disimpan.</li>
     <li>Tugasan yang sudah diisi dalam draf bulan baharu akan diganti, kecuali cuti dan tukar sesi yang diluluskan. Sandaran dibuat secara automatik.</li>
   </ul>
@@ -332,7 +332,7 @@ ul.chk pre{cursor:text}
   </ol>
   <figure><img src="panduan_img/17-luluskan-cuti.webp" width="1280" height="860" loading="lazy" decoding="async" alt="Luluskan cuti"><figcaption>Pengesahan kelulusan: baki cuti ditolak dan jadual dikemas kini secara automatik.</figcaption></figure>
   <ul>
-    <li>Apabila diluluskan: baki CRK/CTR ditolak, sel jadual ditanda cuti, dan <b>pengganti FEV/KIA</b> dicari secara automatik.</li>
+    <li>Apabila diluluskan: baki CRK/CTR ditolak, sel jadual ditanda cuti, dan <b>pengganti FEV/MCH</b> dicari secara automatik.</li>
     <li><span class="ui">Batal cuti</span> pada cuti yang sudah lulus akan memulangkan baki dan membuka semula sel jadual.</li>
   </ul>
 </section>
@@ -392,13 +392,26 @@ ul.chk pre{cursor:text}
   <figure><img src="panduan_img/22-tetapan.png" width="1280" height="1250" loading="lazy" decoding="async" alt="Tetapan"><figcaption>Tetapan Sistem.</figcaption></figure>
   <table>
     <tr><th>Bahagian</th><th>Kegunaan</th></tr>
-    <tr><td>Jenis tugas</td><td>Kod (OPD, FEV, KIA…), warna, dan minimum staf setiap sesi.</td></tr>
+    <tr><td>Jenis tugas</td><td>Kod (OPD, FEV, MCH…), warna, dan minimum staf setiap sesi (lihat bawah).</td></tr>
     <tr><td>Cuti umum</td><td>Tambah/padam tarikh. Butang <span class="ui">Import Perak 2027</span> mengisi cuti umum negeri Perak — <b>klinik di negeri lain perlu menambah cuti negeri sendiri secara manual</b>.</td></tr>
-    <tr><td>Penunjuk giliran</td><td>Pilih MO seterusnya untuk giliran FEV / KIA. Digunakan oleh <b>Giliran automatik</b> sahaja.</td></tr>
+    <tr><td>Penunjuk giliran</td><td>Pilih MO seterusnya untuk giliran FEV / MCH. Digunakan oleh <b>Giliran automatik</b> sahaja.</td></tr>
     <tr><td>Polisi cuti</td><td>Had MO bercuti serentak.</td></tr>
     <tr><td>Template WhatsApp</td><td>Teks mesej makluman jadual, cuti, tukar sesi.</td></tr>
     <tr><td>Sandaran</td><td><span class="ui">Eksport sandaran (JSON)</span> — buat sekurang-kurangnya sebulan sekali.</td></tr>
   </table>
+  <h3 id="min-staf">Tetapkan minimum staf OPD, FEV dan MCH</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Tetapan Sistem</span> → bahagian <b>Jenis Kerja</b>. Jika senarai kosong, tekan <span class="ui">Isi Data Asas</span> dahulu.</li>
+    <li>Tekan ikon <b>pensel</b> pada baris OPD, FEV atau MCH.</li>
+    <li>Isi <b>Minimum staf setiap sesi</b>, kemudian tekan <span class="ui">Simpan</span>. Nilai asal ialah OPD 3, FEV 1 dan MCH 2.</li>
+    <li>Semak nilai baharu di lajur <b>Min</b>, kemudian ulang untuk kod lain.</li>
+  </ol>
+  <ul>
+    <li><b>FEV dan MCH</b>: bilangan MO yang diagih setiap sesi oleh <b>Sambung Giliran Bulan Lepas</b> dan <b>Giliran automatik</b>. Contoh: MCH 2 bermaksud 2 MO pagi dan 2 MO petang.</li>
+    <li><b>OPD</b>: untuk amaran kurang staf sahaja. MO yang tiada tugasan lain tetap diisi OPD.</li>
+    <li><b>0</b> bermaksud tiada minimum. FEV atau MCH yang ditetapkan 0 tidak diagih secara automatik.</li>
+  </ul>
+  <div class="box warn"><b>Had cuti turut berubah</b>Jika had cuti serentak ditetapkan <b>Automatik</b>, had = MO aktif − jumlah semua minimum. Contoh: 10 MO − 6 (3+1+2) = 4 MO boleh bercuti pada sesi yang sama. Jadual sedia ada tidak diagih semula sehingga anda menjananya semula.</div>
 </section>
 
 <section id="ad-wa" data-r="a">
