@@ -153,6 +153,7 @@ aside{display:flex;flex-direction:column}#nav{flex:1;min-height:0;overflow-y:aut
 .pg-b code{background:#eef4f6;border-radius:5px;padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}.pg-code{white-space:pre}.pg-t td{white-space:normal;vertical-align:top}
 .pg-go{border:0;background:none;padding:0;color:var(--pri-d);font-weight:700;text-decoration:underline;cursor:pointer}
 .pg-del,.pg-keep{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700}.pg-del{background:#fdecec;color:var(--err)}.pg-keep{background:#e3f6ea;color:var(--ok)}
+.pg-may{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700;background:#fff4dc;color:var(--warn)}.pg-m{padding-top:16px}.pg-m h3{margin-top:0}.pg-m .pg-t{min-width:520px;table-layout:fixed}.pg-m th:nth-child(1){width:52px}.pg-m th:nth-child(2){width:30%}.pg-m th:nth-child(3){width:140px}
 .pg-ok{display:flex!important;align-items:center;gap:8px;margin:14px 0 0!important;font-weight:600;cursor:pointer}.pg-ok input{width:auto}</style>
 <style id="bk-ui">.bk-hero{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:18px;margin-bottom:16px;border:1px solid}.bk-hero>i{width:46px!important;height:46px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex:none}.bk-hero b{display:block;font-size:15px}.bk-hero span{font-size:12.5px;color:var(--muted)}.bk-hero.ok{background:#effaf4;border-color:#c9ecd8}.bk-hero.ok>i{background:#d5f2e2;color:#127a46}.bk-hero.warn{background:#fff8ec;border-color:#f6dfb5}.bk-hero.warn>i{background:#ffecc7;color:#b25e09}.bk-chk{display:flex!important;gap:8px;align-items:center;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important}.bk-prog{margin:6px 0 14px}.bk-bar{height:8px;border-radius:99px;background:#e8eef2;overflow:hidden}.bk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#087f8c,#25b5a8);transition:width .25s}.bk-prog span{font-size:12px;color:var(--muted)}.bk-ol{margin:0;padding-left:18px;line-height:1.9}</style>
 <style id="wan-ui">.wan{margin-top:6px;font-size:11.5px;line-height:1.4}.wan span{display:inline-flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap}.wan-ok{color:#127a46}.wan-no{color:#b42318}.wan-l{color:#8a96a3;font-weight:600!important}.wan-why{color:#b42318;font-size:11px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}.wan-btn{margin-top:5px;padding:3px 9px!important;font-size:11.5px!important;color:#128c7e!important;border-color:#bfe9dc!important;background:#effaf6!important}</style>
@@ -204,6 +205,7 @@ aside{display:flex;flex-direction:column}#nav{flex:1;min-height:0;overflow-y:aut
    <button data-p="sandaran"><i class="fas fa-database"></i> Sandaran Data</button>
    <div class="nav-g">Panduan</div>
    <button data-p="pgsetup"><i class="fas fa-tools"></i> Setup Sistem</button>
+   <button data-p="pgmesej"><i class="fas fa-paper-plane"></i> Mesej Automatik</button>
    <button data-p="pgreset"><i class="fas fa-trash-restore"></i> Reset Data</button>
   </nav>
   <div class="who"><div id="whoName"></div><button class="btn sm" id="logout">Log keluar</button></div>
@@ -327,7 +329,7 @@ fb.onAuthStateChanged(auth, async u => {
 });
 $$("#nav button").forEach(b => b.onclick = () => { S.page = b.dataset.p; $$("#nav button").forEach(x => x.classList.toggle("on", x === b)); render(); });
 function head(t, sub, tools = "") { return `<div class="head"><div><h1>${t}</h1><p>${sub}</p></div><div class="tools">${tools}</div></div>`; }
-function render() { ({ dash: pDash, permohonan: pPermohonan, klinik: pKlinik, bayaran: pBayaran, peringatan: pPeringatan, invois: pInvois, perniagaan: pPerniagaan, servis: pServis, log: pLog, sandaran: pSandaran, walog: pWaLog, pgsetup: () => pPanduan("setup"), pgreset: () => pPanduan("reset") })[S.page](); }
+function render() { ({ dash: pDash, permohonan: pPermohonan, klinik: pKlinik, bayaran: pBayaran, peringatan: pPeringatan, invois: pInvois, perniagaan: pPerniagaan, servis: pServis, log: pLog, sandaran: pSandaran, walog: pWaLog, pgsetup: () => pPanduan("setup"), pgreset: () => pPanduan("reset"), pgmesej: pPgMesej })[S.page](); }
 
 /* ============ Dashboard ============ */
 function pDash() {
@@ -1283,6 +1285,30 @@ const PG = {
        <li>Buka ${PG_L("daftar.html", "halaman daftar")} dan pastikan harga serta pilihan percubaan dipaparkan.</li></ol>`]
     ] }
 };
+/* Rujukan: mesej WhatsApp mana dihantar sendiri. Kemas kini jika pencetus mesej di owner.html atau worker/monitor-notify.js berubah. */
+function pPgMesej() {
+  const Y = "<span class='pg-keep'>Ya</span>", T = "<span class='pg-del'>Tidak</span>", P = t => `<span class='pg-may'>${t}</span>`, go = (p, t) => `<button class="pg-go" data-go="${p}">${t}</button>`;
+  const H = ["No.", "Mesej", "Automatik?", "Bila dihantar"];
+  $("#main").innerHTML = head("Mesej Automatik", "Mesej WhatsApp yang dihantar sendiri dan yang memerlukan tindakan anda") +
+    `<div class="note"><b>Bukan semua mesej dihantar automatik.</b> Mesej 3, 5 dan 13 memerlukan tindakan anda. Yang lain dihantar sendiri apabila sesuatu berlaku.</div>
+    <div class="card pg-b pg-m"><h3>Kepada pemohon dan admin klinik</h3>${PG_T(H, [
+      ["1", "<b>Kod OTP</b>", Y, "Pemohon meminta kod"],
+      ["2", "<b>Tempahan diterima</b>", Y, "Permohonan dihantar. Jika percubaan terus diluluskan automatik, hanya mesej 4 dihantar"],
+      ["3", "<b>Permohonan ditolak</b>", P("Anda pilih"), `Anda menolak permohonan di ${go("permohonan", "Permohonan")} dan kotak WhatsApp ditanda`],
+      ["4", "<b>Akaun disediakan</b>", Y, "Percubaan diluluskan automatik, atau selepas anda mencipta klinik di Konsol"],
+      ["5", "<b>Invois dan peringatan invois lewat</b>", T, `Anda menekan butang WhatsApp pada invois di ${go("invois", "Invois")}`],
+      ["6", "<b>Resit</b>", Y, "Anda mengesahkan bayaran. Untuk hantar semula, tekan butang WhatsApp pada resit"],
+      ["7", "<b>Peringatan langganan</b>", P("Jika diaktifkan"), "Sekitar 9 pagi, jika Cron dan <code>REMIND</code> = <code>1</code> sudah ditetapkan di Cloudflare"]])}</div>
+    <div class="card pg-b pg-m"><h3>Kepada anda (pemilik)</h3>${PG_T(H, [
+      ["8", "<b>Tempahan baharu</b>", Y, "Permohonan dihantar dan perlu disemak oleh anda"],
+      ["9", "<b>Percubaan diluluskan</b>", Y, "Percubaan diluluskan automatik"],
+      ["10", "<b>Notis bayaran</b>", Y, "Admin klinik memaklumkan bayaran"],
+      ["11", "<b>Permintaan pembaharuan atau naik taraf</b>", Y, "Admin klinik menghantar permintaan"],
+      ["12", "<b>Ringkasan peringatan</b>", P("Jika diaktifkan"), "Selepas mesej 7, jika ada yang dihantar atau gagal"],
+      ["13", "<b>Mesej ujian</b>", T, `Anda menekan butang ujian di ${go("perniagaan", "Perniagaan")}`]])}</div>
+    <div class="note warn"><b>Semua penghantaran automatik memerlukan Fonnte yang bersambung.</b> Semak rekod di ${go("walog", "Mesej WhatsApp")}. Cara mengaktifkan mesej 7 dan 12 ada di ${go("pgsetup", "Setup Sistem")}, bahagian Peringatan automatik (Cron).</div>`;
+  $$("#main [data-go]").forEach(b => b.onclick = () => { $(`#nav [data-p="${b.dataset.go}"]`).click(); scrollTo(0, 0); });
+}
 function pPanduan(k) {
   const g = PG[k], KEY = "mo_pg_" + k; let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { } };
