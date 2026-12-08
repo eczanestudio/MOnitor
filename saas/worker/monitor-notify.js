@@ -10,7 +10,7 @@
 //
 // Laluan:
 //   POST /notify  {appId}                       — dipanggil daftar.html selepas permohonan disimpan (awam)
-//   POST /config  {idToken, token?, ownerPhone?} — simpan / semak tetapan (pemilik sahaja)
+//   POST /config  {idToken, token?, ownerPhone?, remindOn?, remindSum?} — simpan / semak tetapan (pemilik sahaja)
 //   POST /send    {idToken, target, message}     — hantar mesej dari Konsol (pemilik sahaja)
 //   POST /renew   {idToken, cid, col, id}         — notis pembaharuan / bayaran kepada pemilik (admin klinik)
 //   POST /nstatus {idToken, ids[]}                — status notis penerimaan bagi permohonan (pemilik sahaja)
@@ -20,14 +20,14 @@
 //   POST /otpv    {telefon, kod}                  — sahkan OTP → tiket (awam, terhad)
 //   POST /trial   {appId, ticket}                 — cipta klinik percubaan + admin secara automatik (awam, perlu tiket OTP)
 //   POST /remind  {idToken, dry?}                 — senarai / hantar peringatan tamat langganan (pemilik sahaja; dry:true = pratonton)
-//   Cron (scheduled) — peringatan automatik setiap pagi jika REMIND = 1 (Settings → Triggers → Cron: "0 1 * * *" = 9:00 pagi MYT)
+//   Cron (scheduled) — peringatan automatik setiap pagi jika dihidupkan di Konsol → Peringatan (Settings → Triggers → Cron: "0 1 * * *" = 9:00 pagi MYT)
 //
-// Pilihan tambahan: REMIND = 1 (hidupkan peringatan), TURNSTILE_SECRET (rahsia Turnstile untuk /otp), APP_URL, GUIDE_URL
+// Pilihan tambahan: REMIND = 1 (hidupkan peringatan jika suis di Konsol belum pernah disimpan), TURNSTILE_SECRET (rahsia Turnstile untuk /otp), APP_URL, GUIDE_URL
 
 const FS = env => `https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents`;
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(runReminders(env).catch(e => console.error("remind", e))); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(cronRun(env)); },
   async fetch(req, env) {
     const origin = req.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -92,8 +92,12 @@ async function config(env, b) {
   if (typeof b.token === "string" && b.token.trim()) await env.CFG.put("fonnteToken", b.token.trim().slice(0, 200));
   if (b.token === "") await env.CFG.delete("fonnteToken");
   if (typeof b.ownerPhone === "string") await env.CFG.put("ownerPhone", phoneWa(b.ownerPhone));
-  const t = await env.CFG.get("fonnteToken"), p = await env.CFG.get("ownerPhone");
-  return { ok: true, adaToken: !!t, token: t ? "••••" + t.slice(-4) : "", ownerPhone: p || "", akaunWorker: !!(env.WORKER_EMAIL && env.WORKER_PASS) };
+  const t = await env.CFG.get("fonnteToken"), p = await env.CFG.get("ownerPhone"), rc = await remindCfg(env);
+  // KV boleh lewat dikemas kini, jadi pulangkan nilai yang baru disimpan, bukan bacaan semula
+  if (typeof b.remindOn === "boolean") { await env.CFG.put("remindOn", b.remindOn ? "1" : "0"); rc.on = b.remindOn; }
+  if (typeof b.remindSum === "boolean") { await env.CFG.put("remindSum", b.remindSum ? "1" : "0"); rc.ringkasan = b.remindSum; }
+  let cron = null; try { cron = JSON.parse(await env.CFG.get("cronLast") || "null"); } catch {}
+  return { ok: true, peringatan: { ...rc, cron }, adaToken: !!t, token: t ? "••••" + t.slice(-4) : "", ownerPhone: p || "", akaunWorker: !!(env.WORKER_EMAIL && env.WORKER_PASS) };
 }
 
 async function sendOwner(env, b) {
@@ -345,7 +349,7 @@ async function trial(env, b) {
 
 /* ================= Peringatan automatik (Cloudflare Cron) =================
    Setiap pagi Worker menyemak tarikh tamat semua klinik dan menghantar peringatan WhatsApp (Fonnte) kepada admin klinik.
-   Hidupkan: Cron Trigger "0 1 * * *" (9:00 pagi MYT) + pembolehubah REMIND = 1. Uji tanpa menghantar: POST /remind {idToken, dry:true}.
+   Hidupkan: Cron Trigger "0 1 * * *" (9:00 pagi MYT) + suis di Konsol → Peringatan (KV remindOn; jika belum disimpan, REMIND = 1 digunakan). Uji tanpa menghantar: POST /remind {idToken, dry:true}.
    Jadual:  percubaan → 1 hari sebelum & hari tamat;  berbayar → 7 hari & 1 hari sebelum;  semua → hari pertama selepas tamat (tempoh tangguh). */
 const MYT = 8 * 3600e3;
 const dayMYT = t => Math.floor((t + MYT) / 864e5);
@@ -375,8 +379,20 @@ function remindMsg(kind, c, b, link) {
   return `${salam(nm)},\n\nLangganan *MOnitor* untuk *${kl}* telah tamat pada *${tgl}*. Sistem masih boleh digunakan sepenuhnya dalam *tempoh tangguh ${Number(c.tangguhHari ?? 3)} hari*, selepas itu ia bertukar ke mod baca sahaja.\n\nSila perbaharui langganan untuk mengelakkan gangguan.${L}`;
 }
 const KIND_LBL = { t1: "Percubaan tamat esok", t0: "Percubaan tamat hari ini", p7: "Langganan tamat 7 hari", p1: "Langganan tamat esok", g1: "Tempoh tangguh" };
+async function remindCfg(env) {
+  const on = await env.CFG.get("remindOn"), sum = await env.CFG.get("remindSum");
+  return { on: on == null ? env.REMIND === "1" : on === "1", ringkasan: sum !== "0" };
+}
+/* Cron: rekod masa dan hasil larian terakhir supaya Konsol boleh menunjukkan sama ada Cron sudah ditetapkan */
+async function cronRun(env) {
+  const rec = { masa: new Date().toISOString() };
+  try { const r = await runReminders(env); if (r.skip) rec.mati = true; else { rec.dihantar = r.senarai.filter(x => x.status === "dihantar").length; rec.gagal = r.senarai.filter(x => /^gagal/.test(x.status)).length; } }
+  catch (e) { console.error("remind", e); rec.ralat = String(e.message || e).slice(0, 200); }
+  try { await env.CFG.put("cronLast", JSON.stringify(rec)); } catch (e) { console.error("cronLast", e); }
+}
 async function runReminders(env, { dry = false, force = false } = {}) {
-  if (!dry && !force && env.REMIND !== "1" && (await env.CFG.get("remindOn")) !== "1") return { ok: true, skip: "Peringatan automatik tidak diaktifkan (REMIND=1)" };
+  const rc = await remindCfg(env);
+  if (!dry && !force && !rc.on) return { ok: true, skip: "Peringatan automatik dimatikan" };
   const tok = await workerToken(env), H = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
   const [clinics, bills] = await Promise.all([fsList(env, H, "clinics"), fsList(env, H, "billing")]);
   const B = Object.fromEntries(bills.map(b => [b.id, b])), now = Date.now(), res = [];
@@ -397,7 +413,7 @@ async function runReminders(env, { dry = false, force = false } = {}) {
   }
   const sent = res.filter(r => r.status === "dihantar"), bad = res.filter(r => /^gagal/.test(r.status) || (r.status === "tiada telefon admin" && (dry || r.baru)));
   const owner = await env.CFG.get("ownerPhone");
-  if (!dry && owner && (sent.length || bad.length)) {
+  if (!dry && rc.ringkasan && owner && (sent.length || bad.length)) {
     try { await fonnte(env, owner, [`⏰ *Peringatan langganan automatik*`, sent.length ? `Dihantar (${sent.length}):\n` + sent.map(r => `• ${r.nama} — ${r.jenis}`).join("\n") : "", bad.length ? `⚠️ Tidak dihantar (${bad.length}):\n` + bad.map(r => `• ${r.nama} — ${r.status}`).join("\n") : ""].filter(Boolean).join("\n\n")); } catch {}
   }
   return { ok: true, dry, tarikh: new Date(now + MYT).toISOString().slice(0, 10), jumlahKlinik: clinics.length, senarai: res };

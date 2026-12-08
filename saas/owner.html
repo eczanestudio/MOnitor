@@ -153,6 +153,7 @@ aside{display:flex;flex-direction:column}#nav{flex:1;min-height:0;overflow-y:aut
 .pg-b code{background:#eef4f6;border-radius:5px;padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}.pg-code{white-space:pre}.pg-t td{white-space:normal;vertical-align:top}
 .pg-go{border:0;background:none;padding:0;color:var(--pri-d);font-weight:700;text-decoration:underline;cursor:pointer}
 .pg-del,.pg-keep{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700}.pg-del{background:#fdecec;color:var(--err)}.pg-keep{background:#e3f6ea;color:var(--ok)}
+.ra-n{margin:2px 0 12px 26px}.ra-b{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .pg-may{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700;background:#fff4dc;color:var(--warn)}.pg-m{padding-top:16px}.pg-m h3{margin-top:0}.pg-m .pg-t{min-width:520px;table-layout:fixed}.pg-m th:nth-child(1){width:52px}.pg-m th:nth-child(2){width:30%}.pg-m th:nth-child(3){width:140px}
 .pg-ok{display:flex!important;align-items:center;gap:8px;margin:14px 0 0!important;font-weight:600;cursor:pointer}.pg-ok input{width:auto}</style>
 <style id="bk-ui">.bk-hero{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:18px;margin-bottom:16px;border:1px solid}.bk-hero>i{width:46px!important;height:46px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex:none}.bk-hero b{display:block;font-size:15px}.bk-hero span{font-size:12.5px;color:var(--muted)}.bk-hero.ok{background:#effaf4;border-color:#c9ecd8}.bk-hero.ok>i{background:#d5f2e2;color:#127a46}.bk-hero.warn{background:#fff8ec;border-color:#f6dfb5}.bk-hero.warn>i{background:#ffecc7;color:#b25e09}.bk-chk{display:flex!important;gap:8px;align-items:center;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important}.bk-prog{margin:6px 0 14px}.bk-bar{height:8px;border-radius:99px;background:#e8eef2;overflow:hidden}.bk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#087f8c,#25b5a8);transition:width .25s}.bk-prog span{font-size:12px;color:var(--muted)}.bk-ol{margin:0;padding-left:18px;line-height:1.9}</style>
@@ -611,24 +612,56 @@ function pBayaran() {
 }
 
 /* ============ Peringatan ============ */
+/* Suis mesej 7 (peringatan langganan) dan 12 (ringkasan kepada pemilik) — disimpan dalam KV Worker melalui /config */
+async function loadRemindAuto() {
+  if (!waAutoOn()) return; const box = $("#raBody");
+  let r; try { r = await workerCall("/config", {}); } catch (e) { box.innerHTML = `<div class="note err">Tetapan tidak dapat dibaca: ${esc(e.message)}</div>`; return; }
+  if (!box.isConnected) return;
+  if (!r.peringatan) { box.innerHTML = `<div class="note warn">Kod Worker di Cloudflare perlu dikemas kini dahulu. Tampal semula <code>saas/worker/monitor-notify.js</code> dan tekan <b>Deploy</b>, kemudian muat semula halaman ini.</div>`; return; }
+  const p = r.peringatan, k = p.cron, t = k && new Date(k.masa), lama = t && Date.now() - t > 26 * 36e5, masa = t && t.toLocaleString("ms-MY", { timeZone: "Asia/Kuala_Lumpur", dateStyle: "medium", timeStyle: "short" });
+  const cron = !k ? ["warn", "<b>Cron belum pernah berjalan.</b> Tanpa Cron, tiada mesej automatik dihantar walaupun suis dihidupkan. Jika baru ditetapkan, semak semula selepas 9 pagi."]
+    : lama ? ["warn", `<b>Cron tidak berjalan sejak ${masa}.</b> Semak Cron trigger di Cloudflare.`]
+    : k.ralat ? ["err", `<b>Larian terakhir gagal</b> (${masa}): ${esc(k.ralat)}`]
+    : ["", `Cron berjalan. Larian terakhir: ${masa} · ${k.mati ? "peringatan dimatikan ketika itu" : `${k.dihantar || 0} dihantar, ${k.gagal || 0} gagal`}.`];
+  box.className = "";
+  box.innerHTML = `<label class="bk-chk"><input type="checkbox" id="raOn" style="width:auto" ${p.on ? "checked" : ""}> <span><b>Peringatan langganan</b> kepada admin klinik (mesej 7)</span></label>
+    <div class="muted small ra-n">Percubaan: 1 hari sebelum dan pada hari tamat. Berbayar: 7 hari dan 1 hari sebelum. Kedua-duanya: 1 hari selepas tamat. Sekitar 9 pagi.</div>
+    <label class="bk-chk"><input type="checkbox" id="raSum" style="width:auto" ${p.ringkasan ? "checked" : ""}> <span><b>Ringkasan peringatan</b> kepada saya (mesej 12)</span></label>
+    <div class="muted small ra-n">Hanya jika ada peringatan yang dihantar atau gagal pada hari itu.</div>
+    ${r.akaunWorker ? "" : `<div class="note err small">Akaun Worker belum ditetapkan (<code>WORKER_EMAIL</code> dan <code>WORKER_PASS</code>). Peringatan tidak boleh dihantar.</div>`}${r.adaToken ? "" : `<div class="note err small">Token Fonnte belum disimpan di Perniagaan.</div>`}${r.ownerPhone ? "" : `<div class="note warn small">Nombor WhatsApp anda belum disimpan di Perniagaan, jadi ringkasan tidak dapat dihantar.</div>`}
+    <div class="note ${cron[0]} small">${cron[1]} <button type="button" class="pg-go" id="raCron">Cara menetapkan Cron</button></div>
+    <div class="ra-b"><button class="btn pri" id="raSave">Simpan</button><button class="btn" id="raDry">Pratonton hari ini</button></div><div id="raOut"></div>`;
+  const sync = () => { $("#raSum").disabled = !$("#raOn").checked; }; sync(); $("#raOn").onchange = sync;
+  $("#raCron").onclick = () => { $('#nav [data-p="pgsetup"]').click(); $$(".pg-s").forEach(d => d.open = d.dataset.s === "cron"); $('.pg-s[data-s="cron"]').scrollIntoView(); };
+  $("#raSave").onclick = async () => { const b = $("#raSave"), on = $("#raOn").checked, sum = $("#raSum").checked; b.disabled = true;
+    try { const x = await workerCall("/config", { remindOn: on, remindSum: sum }); if (x.peringatan?.on !== on || x.peringatan?.ringkasan !== sum) throw new Error("Tetapan tidak disimpan oleh Worker");
+      toast("Tetapan peringatan automatik disimpan", "ok"); log("Tetapan peringatan automatik", `Peringatan ${on ? "hidup" : "mati"} · ringkasan ${sum ? "hidup" : "mati"}`); }
+    catch (e) { toast(e.message, "err"); } b.disabled = false; };
+  $("#raDry").onclick = async () => { const b = $("#raDry"), o = $("#raOut"); b.disabled = true; o.innerHTML = `<div class="muted small">Menyemak…</div>`;
+    try { const x = await workerCall("/remind", { dry: true }), l = x.senarai || [];
+      o.innerHTML = `<div class="muted small">Pratonton sahaja, tiada mesej dihantar. ${Number(x.jumlahKlinik) || 0} klinik disemak.</div>` + (l.length ? `<div class="tw"><table><thead><tr><th>Klinik</th><th>Peringatan</th><th>Status</th></tr></thead><tbody>${l.map(i => `<tr><td><b>${esc(i.nama)}</b></td><td>${esc(i.jenis)}</td><td>${esc(i.status)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Tiada klinik perlu diingatkan hari ini.</div>`); }
+    catch (e) { o.innerHTML = `<div class="note err small">${esc(e.message)}</div>`; } b.disabled = false; };
+}
 function pPeringatan() {
   const ms = milestones(), due = dueToday();
   const upcoming = S.clinics.map(c => ({ c, n: nextMilestone(c) })).filter(x => x.n && x.n.inDays <= 30).sort((a, b) => a.n.inDays - b.n.inDays);
   const ST = { dihantar: `<span class="badge b-aktif">Dihantar</span>`, dilangkau: `<span class="badge b-digantung">Dilangkau</span>` };
   $("#main").innerHTML = head("Peringatan Langganan", "Peringatan WhatsApp kepada admin klinik pada hari-hari tertentu sebelum / selepas tarikh tamat") + `
-  <div class="note small">Pelan Spark tiada pelayan untuk menghantar WhatsApp secara automatik. Konsol ini <b>mengira siapa perlu diingatkan hari ini</b>; tekan <b><i class='fab fa-whatsapp'></i> Hantar WA</b> — WhatsApp dibuka dengan mesej siap ditulis — tekan hantar di WhatsApp, kemudian sahkan supaya ia direkod dan tidak berulang.</div>
+  <div class="card" id="raCard"><h3><i class='fas fa-paper-plane'></i> Peringatan automatik</h3><div id="raBody" class="muted small">${waAutoOn() ? "Menyemak tetapan…" : "Sambungkan WhatsApp dahulu di <b>Perniagaan</b> (URL Worker dan token Fonnte)."}</div></div>
+  <div class="note small"><b>Peringatan manual:</b> Konsol ini mengira siapa perlu diingatkan hari ini; tekan <b><i class='fab fa-whatsapp'></i> Hantar WA</b> — WhatsApp dibuka dengan mesej siap ditulis — tekan hantar di WhatsApp, kemudian sahkan supaya ia direkod dan tidak berulang. Senarai manual ini tidak mengambil kira peringatan automatik, jadi semak <b>Mesej WhatsApp</b> dahulu supaya klinik tidak diingatkan dua kali.</div>
   <div class="card"><h3><i class='fas fa-calendar-day'></i> Hari ini (${fmt(new Date())})</h3>
    ${due.length ? `<div class="tw"><table><thead><tr><th>Klinik</th><th>Tamat</th><th>Peringatan</th><th>Telefon admin</th><th></th></tr></thead><tbody>${due.map(({ c, due: d }) => { const b = S.billing[c.id] || {}; const tel = phoneWa(b.telefonAdmin); return `<tr><td><b>${esc(c.nama)}</b><div class="muted small">${esc(b.namaAdmin || "")}</div></td><td>${fmt(toD(c.tamat))}</td><td>${d.days > 0 ? `${d.days} hari sebelum` : d.days === 0 ? "Hari tamat" : `${-d.days} hari selepas`}</td><td>${tel ? esc(b.telefonAdmin) : `<span class="badge b-tamat">tiada</span>`}</td><td><button class="btn sm pri" data-send="${esc(c.id)}" ${tel ? "" : "disabled title='Edit klinik dan isi telefon admin'"}><i class='fab fa-whatsapp'></i> Hantar WA</button> <button class="btn sm" data-skip="${esc(c.id)}">Langkau</button></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty">Tiada peringatan perlu dihantar hari ini. <i class='fas fa-thumbs-up'></i></div>`}
   </div>
   <div class="row2">
    <div class="card"><h3><i class='fas fa-forward'></i> Akan datang (30 hari)</h3>${upcoming.length ? `<table><tbody>${upcoming.map(({ c, n }) => `<tr><td><b>${esc(c.nama)}</b></td><td>${fmt(n.date)}</td><td class="muted small">${n.milestone > 0 ? `${n.milestone} hari sebelum tamat` : n.milestone === 0 ? "hari tamat" : `${-n.milestone} hari selepas tamat`}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Tiada.</div>`}</div>
-   <div class="card"><h3><i class='fas fa-cog'></i> Tetapan</h3>
+   <div class="card"><h3><i class='fas fa-cog'></i> Tetapan peringatan manual</h3>
     <label>Hari peringatan (dipisah koma; negatif = selepas tamat)</label><input id="msIn" value="${esc(ms.join(", "))}">
     <div class="muted small" style="margin:6px 0 10px">Lalai: 14, 7, 3, 1, 0, -3</div>
     <button class="btn pri" id="msSave">Simpan</button>
    </div>
   </div>
   <div class="card"><h3><i class='fas fa-history'></i> Sejarah peringatan</h3>${S.reminders.length ? `<div class="tw"><table><thead><tr><th>Masa</th><th>Klinik</th><th>Peringatan</th><th>Status</th><th>Telefon</th><th>Oleh</th></tr></thead><tbody>${S.reminders.slice(0, 100).map(r => `<tr><td>${toD(r.masa) ? toD(r.masa).toLocaleString("ms-MY") : "—"}</td><td>${esc(r.nama)}</td><td>${r.hari > 0 ? r.hari + " hari sebelum" : r.hari === 0 ? "hari tamat" : -r.hari + " hari selepas"}</td><td>${ST[r.status] || esc(r.status)}</td><td class="muted">${esc(r.telefon || "—")}</td><td class="muted small">${esc(r.oleh || "")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Belum ada rekod.</div>`}</div>`;
+  loadRemindAuto();
   const find = id => { const c = S.clinics.find(x => x.id === id); return { c, d: reminderDue(c.id, c) }; };
   $$("[data-send]").forEach(b => b.onclick = async () => { const { c, d } = find(b.dataset.send); const bl = S.billing[c.id] || {};
     window.open(`https://wa.me/${phoneWa(bl.telefonAdmin)}?text=${encodeURIComponent(reminderMessage(c, bl, d.days))}`, "_blank");
@@ -1200,7 +1233,6 @@ const PG = {
          ["<code>API_KEY</code>", "Text", "<code>apiKey</code> dalam <code>daftar.html</code>"],
          ["<code>ALLOWED_ORIGINS</code>", "Text", "<code>https://eczanestudio.github.io</code> (tanpa <code>/</code> di hujung; asingkan dengan koma jika lebih daripada satu)"],
          ["<code>DAILY_LIMIT</code>", "Text", "<code>60</code> — had notis permohonan sehari"],
-         ["<code>REMIND</code>", "Text", "<code>1</code> — hidupkan peringatan automatik"],
          ["<code>WORKER_EMAIL</code>", "Secret", "Emel akaun Worker"],
          ["<code>WORKER_PASS</code>", "Secret", "Kata laluan akaun Worker"]])}
        <div class="note small">Setiap kali <code>monitor-notify.js</code> dikemas kini di GitHub, kodnya perlu ditampal dan di-Deploy semula di sini. Ia tidak dikemas kini sendiri.</div>`],
@@ -1208,7 +1240,7 @@ const PG = {
        <li>Dalam Worker → <b>Settings → Trigger Events</b> (atau <b>Triggers</b>) → tambah <b>Cron trigger</b>.</li>
        <li>Pilih tab <b>Cron expression</b> dan tampal kod ini, termasuk ruangnya: <code class="pg-code">0 1 * * *</code> <button class="btn sm" data-copy="0 1 * * *">Salin</button></li>
        <li>Pastikan senarai tarikh menunjukkan <b>01:00 UTC</b> sekali sehari (9:00 pagi waktu Malaysia), kemudian tekan <b>Add</b>.</li>
-       <li>Pastikan <code>REMIND</code> = <code>1</code>. Tanpanya, tiada peringatan dihantar.</li></ol>
+       <li>Di Konsol → <button class="pg-go" data-go="peringatan">Peringatan</button>, tandakan <b>Peringatan langganan</b> dan <b>Ringkasan peringatan</b>, kemudian tekan <b>Simpan</b>.</li></ol>
        ${PG_T(["Status klinik", "Peringatan dihantar"], [["Percubaan", "1 hari sebelum tamat dan pada hari tamat"], ["Berbayar", "7 hari dan 1 hari sebelum tamat"], ["Percubaan dan berbayar", "1 hari selepas tamat (tempoh tangguh)"]])}`],
       ["turnstile", "shield-alt", "Cloudflare Turnstile", "Halang bot meminta kod OTP", `<ol>
        <li>Buka ${PG_L(PG_CF + "/turnstile", "Turnstile")} → <b>Add widget</b>. Hostname <code>eczanestudio.github.io</code>, mod <b>Managed</b>.</li>
@@ -1271,7 +1303,7 @@ const PG = {
          ["<code>sent:</code>, <code>fail:</code>, <code>count:</code>", "Status dan kiraan notis permohonan", PG_DEL],
          ["<code>fonnteToken</code>", "Sambungan Fonnte", PG_KEEP],
          ["<code>ownerPhone</code>", "Nombor WhatsApp pemilik", PG_KEEP],
-         ["<code>remindOn</code>, <code>wtok</code>", "Suis peringatan dan log masuk sementara Worker, jika ada", PG_KEEP]])}
+         ["<code>remindOn</code>, <code>remindSum</code>, <code>cronLast</code>, <code>wtok</code>", "Tetapan peringatan automatik, rekod Cron dan log masuk sementara Worker, jika ada", PG_KEEP]])}
        <div class="note warn small">Jangan padam namespace <code>monitor-cfg</code>, Worker, Variables and Secrets, Cron atau Turnstile. Tutup nilai <code>fonnteToken</code> sebelum mengambil tangkapan skrin.</div>`],
       ["cloudinary", "images", "Cloudinary", "Padam resit ujian", `<ol>
        <li>Log masuk ke ${PG_L("https://console.cloudinary.com/", "Cloudinary")} → <b>Assets</b> (Media Library).</li>
@@ -1298,7 +1330,7 @@ function pPgMesej() {
       ["4", "<b>Akaun disediakan</b>", Y, "Percubaan diluluskan automatik, atau selepas anda mencipta klinik di Konsol"],
       ["5", "<b>Invois dan peringatan invois lewat</b>", T, `Anda menekan butang WhatsApp pada invois di ${go("invois", "Invois")}`],
       ["6", "<b>Resit</b>", Y, "Anda mengesahkan bayaran. Untuk hantar semula, tekan butang WhatsApp pada resit"],
-      ["7", "<b>Peringatan langganan</b>", P("Jika diaktifkan"), "Sekitar 9 pagi, jika Cron dan <code>REMIND</code> = <code>1</code> sudah ditetapkan di Cloudflare"]])}</div>
+      ["7", "<b>Peringatan langganan</b>", P("Jika diaktifkan"), `Sekitar 9 pagi, jika dihidupkan di ${go("peringatan", "Peringatan")} dan Cron sudah ditetapkan di Cloudflare`]])}</div>
     <div class="card pg-b pg-m"><h3>Kepada anda (pemilik)</h3>${PG_T(H, [
       ["8", "<b>Tempahan baharu</b>", Y, "Permohonan dihantar dan perlu disemak oleh anda"],
       ["9", "<b>Percubaan diluluskan</b>", Y, "Percubaan diluluskan automatik"],
@@ -1306,7 +1338,7 @@ function pPgMesej() {
       ["11", "<b>Permintaan pembaharuan atau naik taraf</b>", Y, "Admin klinik menghantar permintaan"],
       ["12", "<b>Ringkasan peringatan</b>", P("Jika diaktifkan"), "Selepas mesej 7, jika ada yang dihantar atau gagal"],
       ["13", "<b>Mesej ujian</b>", T, `Anda menekan butang ujian di ${go("perniagaan", "Perniagaan")}`]])}</div>
-    <div class="note warn"><b>Semua penghantaran automatik memerlukan Fonnte yang bersambung.</b> Semak rekod di ${go("walog", "Mesej WhatsApp")}. Cara mengaktifkan mesej 7 dan 12 ada di ${go("pgsetup", "Setup Sistem")}, bahagian Peringatan automatik (Cron).</div>`;
+    <div class="note warn"><b>Semua penghantaran automatik memerlukan Fonnte yang bersambung.</b> Semak rekod di ${go("walog", "Mesej WhatsApp")}. Hidupkan mesej 7 dan 12 di ${go("peringatan", "Peringatan")}. Cara menetapkan Cron ada di ${go("pgsetup", "Setup Sistem")}.</div>`;
   $$("#main [data-go]").forEach(b => b.onclick = () => { $(`#nav [data-p="${b.dataset.go}"]`).click(); scrollTo(0, 0); });
 }
 function pPanduan(k) {

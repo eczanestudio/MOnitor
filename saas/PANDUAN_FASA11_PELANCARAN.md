@@ -26,12 +26,12 @@ Nombor admin diambil daripada `billing/{kod}.telefonAdmin`. Setiap peringatan di
 
 **Langkah:**
 1. Cloudflare → Workers → `monitor-notify` → **Edit code** → tampal kandungan baharu `saas/worker/monitor-notify.js` → **Deploy**.
-2. **Settings → Variables and Secrets** → tambah pembolehubah `REMIND` = `1`.
+2. Konsol → **Peringatan** → tandakan **Peringatan langganan** dan **Ringkasan peringatan**, kemudian **Simpan**.
 3. **Settings → Triggers → Cron Triggers → Add** → `0 1 * * *` (01:00 UTC = 9:00 pagi waktu Malaysia).
 4. (Pilihan) Uji serta-merta: dalam editor kod Worker, tab **Schedule** → **Trigger scheduled event**. Ini menghantar peringatan sebenar bagi klinik yang layak hari ini; lihat hasil di tab **Logs** dan Konsol → Mesej WhatsApp.
    Pratonton tanpa menghantar tersedia melalui laluan `POST /remind {idToken, dry:true}` (pemilik sahaja), untuk butang Konsol pada masa hadapan.
 
-Matikan: padam pembolehubah `REMIND` atau cron trigger.
+Matikan: buang tanda di Konsol → **Peringatan**, kemudian **Simpan**. Suis ini mengatasi pembolehubah lama `REMIND`.
 
 ---
 
