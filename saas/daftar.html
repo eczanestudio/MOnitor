@@ -88,6 +88,7 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
 #payCard .pay{box-shadow:0 6px 18px rgba(18,48,68,.05);padding:16px 18px}
 #payCard .pay h4{display:flex;align-items:center;gap:4px;font-size:15px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 #payTo .kv{padding:9px 0}#payTo .cp{border-radius:999px;padding:5px 12px;background:#eef8f9;border-color:#cdeef1;transition:background .15s}#payTo .cp:hover{background:#dff2f4}
+.qramt{text-align:center;margin:12px 0 10px}.qramt b{display:block;font-size:26px;line-height:1.3;color:var(--pri)}.qramt .cp{margin-top:6px;padding:9px 16px;font-size:14px}
 .qr{max-width:240px;padding:10px;background:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(18,48,68,.10)}
 .drop{border-radius:16px;padding:22px 16px;background:linear-gradient(160deg,#f6fbfc,#eef8f9);transition:border-color .15s,background .15s}.drop:hover{border-color:var(--pri);background:#eaf6f7}
 .drop input[type=file]{font-size:13.5px;cursor:pointer}.drop input[type=file]::file-selector-button{border:0;background:var(--pri);color:#fff;font-weight:700;padding:9px 16px;border-radius:10px;margin-right:12px;cursor:pointer}
@@ -182,7 +183,7 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
   <h2 style="margin:0 0 4px"><span class="step">5</span>Pembayaran</h2>
   <p class="hint" style="font-size:14px;margin-top:0">Buat pembayaran, kemudian muat naik resit untuk melengkapkan permohonan.</p>
   <div class="sum" id="paySum"></div>
-  <div class="pay"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg> Bayar kepada</h4><div id="payTo"></div><img class="qr hidden" id="payQr" alt="QR DuitNow"><div class="hint" id="payArahan" style="text-align:center"></div></div>
+  <div class="pay"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg> Bayar kepada</h4><div id="payTo"></div><img class="qr hidden" id="payQr" alt="QR DuitNow"><div class="qramt hidden" id="payQrAmt"></div><div class="hint" id="payArahan" style="text-align:center"></div></div>
   <form id="pf" novalidate>
    <label>Muat naik resit / bukti bayaran * <span style="font-weight:400">(gambar atau PDF, maks 10 MB)</span></label>
    <div class="drop"><input type="file" name="bukti" accept="image/*,application/pdf" required><div id="buktiPrev"></div></div>
@@ -397,8 +398,10 @@ function showPay() {
     + (p.bank ? kv("Bank", p.bank) + kv("No. akaun", p.noAkaun, p.noAkaun) + kv("Nama akaun", p.namaAkaun) : "")
     + (p.duitnowId ? kv("DuitNow ID", p.duitnowId, p.duitnowId) : "");
   $("#payQr").classList.toggle("hidden", !p.qr); if (p.qr) $("#payQr").src = p.qr;
+  $("#payQrAmt").classList.toggle("hidden", !p.qr);
+  $("#payQrAmt").innerHTML = `Imbas QR, kemudian masukkan jumlah:<b>${esc(money(j))}</b><button type="button" class="cp" data-cp="${Number(j).toFixed(2)}">Salin jumlah</button>`;
   $("#payArahan").textContent = p.arahan || "";
-  $$("[data-cp]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cp); b.textContent = "✓ Disalin"; setTimeout(() => b.textContent = "Salin", 1500); } catch (e) {} });
+  $$("[data-cp]").forEach(b => { const asal = b.textContent; b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cp); b.textContent = "✓ Disalin"; } catch (e) { b.textContent = "Gagal disalin"; } setTimeout(() => b.textContent = asal, 1500); }; });
   const pf = $("#pf"); if (!pf.tarikhBayar.value) pf.tarikhBayar.value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   $("#formCard").classList.add("hidden"); $("#payCard").classList.remove("hidden"); scrollTo(0, 0);
 }
