@@ -113,6 +113,13 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
 <style>.otp-ph{display:flex;align-items:center;gap:10px;justify-content:center;font-size:20px;font-weight:800;letter-spacing:.04em;padding:14px;margin:6px 0 14px;border-radius:14px;background:#eefaf7;border:1px solid #cdeee3;color:#0b5e57}.otp-ph .ic{width:22px;height:22px}.otp-in{text-align:center;font-size:26px!important;font-weight:800;letter-spacing:.5em;padding:12px!important}.done-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 8px;text-decoration:none}input.bad,input.bad:focus{border-color:#dc2626;background:#fef2f2;box-shadow:0 0 0 3px rgba(220,38,38,.15)}
 .ferr{color:#b91c1c;font-size:12.5px;font-weight:600;margin-top:5px}
 .ferr:empty{display:none}
+.pk label.off,.pk label.off:hover{cursor:not-allowed;background:#eef1f4;border-color:var(--line);box-shadow:none;transform:none;filter:grayscale(1);color:#5b6773}
+.pk label.off:after{display:none}
+.pk .lock{display:none;margin-top:10px;padding:6px 8px;border-radius:8px;background:#dde2e7;color:#374151;font-size:12px;font-weight:700;text-align:center}
+.pk label.off .lock{display:block}
+#sendBtn:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed;transform:none;opacity:1}
+#fixNote{display:block;width:100%;margin-top:10px;padding:10px;border:1px solid #fca5a5;border-radius:10px;background:#fef2f2;color:#b91c1c;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:underline}
+#fixNote.hidden{display:none}
 </style>
 </head>
 <body>
@@ -167,6 +174,7 @@ input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:v
    <div class="hp" aria-hidden="true"><label>Laman web</label><input name="website" tabindex="-1" autocomplete="off"></div>
    <label class="chk"><input type="checkbox" name="setuju" required> <span>Saya mengesahkan maklumat di atas adalah benar, bersetuju dengan pakej &amp; jumlah bayaran dalam ringkasan, <a href="terma.html" target="_blank" rel="noopener">Terma Perkhidmatan</a> dan <a href="privasi.html" target="_blank" rel="noopener">Dasar Privasi</a>, serta bersetuju untuk dihubungi berkenaan permohonan ini.</span></label>
    <button class="btn" id="sendBtn">Hantar permohonan</button>
+   <button type="button" id="fixNote" class="hidden"></button>
    <div class="msg hidden" id="msg"></div>
   </form>
  </div>
@@ -278,7 +286,7 @@ function drawPlans() {
   const cur = f.pakej?.value || "p1";
   $("#pk").innerHTML = PLANS.map((p, i) => { const h = p.harga || {}, lo = i ? PLANS[i - 1].maxMO + 1 : 1;
     const save = m => h[1] && h[m] ? Math.round(100 - h[m] / (h[1] * m) * 100) : 0;
-    return `<label><input type="radio" name="pakej" value="${p.id}" ${p.id === cur ? "checked" : ""}><div class="nm">${p.nama}</div><div class="mo">${lo}–${p.maxMO} MO</div><div class="pr"><div class="ln"><span><b>${rm(h[1])}</b> / bulan</span></div><div class="ln"><span><b>${rm(h[3])}</b> / 3 bulan</span>${save(3) > 0 ? `<span class="sv">jimat ${save(3)}%</span>` : ""}</div><div class="ln"><span><b>${rm(h[6])}</b> / 6 bulan</span>${save(6) > 0 ? `<span class="sv">jimat ${save(6)}%</span>` : ""}</div></div>${h[1] && p.maxMO ? `<div class="per">Serendah <b>RM${(h[1] / p.maxMO).toFixed(2)}</b> / MO sebulan<br><span style="font-size:11.5px">(RM${h[1]} ÷ ${p.maxMO} MO)</span></div>` : ""}</label>`; }).join("");
+    return `<label><input type="radio" name="pakej" value="${p.id}" ${p.id === cur ? "checked" : ""}><div class="nm">${p.nama}</div><div class="mo">${lo}–${p.maxMO} MO</div><div class="pr"><div class="ln"><span><b>${rm(h[1])}</b> / bulan</span></div><div class="ln"><span><b>${rm(h[3])}</b> / 3 bulan</span>${save(3) > 0 ? `<span class="sv">jimat ${save(3)}%</span>` : ""}</div><div class="ln"><span><b>${rm(h[6])}</b> / 6 bulan</span>${save(6) > 0 ? `<span class="sv">jimat ${save(6)}%</span>` : ""}</div></div>${h[1] && p.maxMO ? `<div class="per">Serendah <b>RM${(h[1] / p.maxMO).toFixed(2)}</b> / MO sebulan<br><span style="font-size:11.5px">(RM${h[1]} ÷ ${p.maxMO} MO)</span></div>` : ""}<div class="lock">Had ${p.maxMO} MO, tidak mencukupi</div></label>`; }).join("");
   $$("#pk input").forEach(r => r.onchange = () => { pkTouched = true; checkPk(); drawTempoh(); });
   drawTempoh();
 }
@@ -297,7 +305,14 @@ function sumHTML() { const { p, t, j } = choice(), h1 = Number(p.harga[1] || 0);
   return `<h3>RINGKASAN PERMOHONAN</h3><table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}<tr class="tot"><td>${t ? "Jumlah perlu dibayar" : "Jumlah"}</td><td>${t ? money(j) : "PERCUMA"}</td></tr></table>
    <div class="nt">${t ? `Langkah seterusnya: <b>bayar ${money(j)}</b> melalui pindahan bank / DuitNow dan muat naik resit. Langganan bermula dari tarikh permohonan diluluskan. Bayaran dipulangkan jika permohonan tidak diluluskan.` : `Tiada bayaran. Selepas ${TRIAL} hari, pilih tempoh langganan dan bayar melalui halaman <b>Langganan</b> untuk terus menggunakan sistem. Harga ${p.nama}: ${money(h1)} sebulan.`}</div>`; }
 function drawSum() { $("#sum").innerHTML = sumHTML(); const { t, j } = choice(); $("#sendBtn").textContent = t ? `Teruskan ke pembayaran — ${money(j)} →` : "Hantar permohonan — percubaan percuma"; }
-function suggestPk() { const n = Number(f.bilMO.value); if (!n) return; const p = PLANS.find(x => n <= x.maxMO) || PLANS[PLANS.length - 1]; if (!pkTouched) { const r = $(`#pk input[value="${p.id}"]`); if (r) r.checked = true; } checkPk(); }
+/* Lumpuhkan pakej yang hadnya kurang daripada anggaran MO; tukar pilihan jika perlu (pakej terbesar sentiasa dibuka) */
+function suggestPk() {
+  const n = Number(f.bilMO.value) || 0, top = PLANS[PLANS.length - 1], muat = p => n <= p.maxMO || p === top;
+  $$("#pk input").forEach(r => { const off = !muat(PLANS.find(p => p.id === r.value)); r.disabled = off; r.closest("label").classList.toggle("off", off); });
+  const cur = PLANS.find(p => p.id === $("#pk input:checked")?.value);
+  if (n && (!pkTouched || !cur || !muat(cur))) { pkTouched = false; $(`#pk input[value="${PLANS.find(muat).id}"]`).checked = true; }
+  checkPk(); drawTempoh();
+}
 function checkPk() { const n = Number(f.bilMO.value), p = PLANS.find(x => x.id === f.pakej.value), h = $("#pkHint"), top = PLANS[PLANS.length - 1];
   if (n > top.maxMO) { h.className = "hint bad"; h.textContent = `Lebih daripada ${top.maxMO} MO? Nyatakan dalam catatan — kami akan hubungi anda.`; }
   else if (p && n > p.maxMO) { h.className = "hint bad"; h.textContent = `${p.nama} hanya untuk hingga ${p.maxMO} MO. Pilih pakej lebih besar untuk ${n} MO.`; }
@@ -325,8 +340,16 @@ const CHECKS = [
 const checkField = ([el, box, ok, teks]) => {
   const bad = !!el.value.trim() && !ok(el.value);
   el.classList.toggle("bad", bad); el.setAttribute("aria-invalid", bad); if (box.textContent !== (bad ? teks : "")) box.textContent = bad ? teks : "";
-  return !bad;
+  syncSend(); return !bad;
 };
+/* Butang hantar dikunci selagi ada medan merah; nota membawa pemohon ke medan itu */
+function syncSend() {
+  const bad = CHECKS.filter(c => c[0].classList.contains("bad")).map(c => c[0]);
+  $("#sendBtn").disabled = bad.length > 0; $("#fixNote").classList.toggle("hidden", !bad.length);
+  if (bad.length) $("#fixNote").textContent = "Betulkan " + bad.map(x => x === f.emel ? "emel" : "no. telefon").join(" dan ") + " dahulu";
+}
+$("#fixNote").onclick = () => { const x = CHECKS.find(c => c[0].classList.contains("bad")); if (x) { x[0].scrollIntoView({ block: "center" }); x[0].focus({ preventScroll: true }); } };
+addEventListener("pageshow", () => { CHECKS.forEach(checkField); suggestPk(); });
 for (const c of CHECKS) {
   const semak = () => { if (checkField(c) && c[0] === f.telefon && f.telefon.value.trim()) f.telefon.value = phoneFix(f.telefon.value); };
   c[0].addEventListener("blur", semak); c[0].addEventListener("change", semak);
