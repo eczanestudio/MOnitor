@@ -119,6 +119,7 @@ ul.chk pre{cursor:text}
     <tr><th>Istilah</th><th>Maksud</th></tr>
     <tr><td>Sesi AM / PM</td><td>Pagi / petang. Setiap hari dibahagi kepada dua sesi.</td></tr>
     <tr><td>Kod tugas</td><td>Contoh: OPD, FEV (Klinik Demam), MCH (Kesihatan Ibu &amp; Anak, dahulu dipaparkan sebagai KIA; sesetengah gambar masih menunjukkan KIA), dsb. Ditetapkan admin di Tetapan.</td></tr>
+    <tr><td>On-call (OC)</td><td>MO yang bertugas semasa waktu rehat, <b>1–2 petang</b> (Jumaat 12:15–2:45 petang). Ia tugas tambahan; MO itu tetap bertugas pagi dan petang seperti biasa.</td></tr>
     <tr><td>CRK / CTR</td><td>Cuti Rehat Khas / Cuti Tanpa Rekod (jenis cuti &amp; baki yang dijejak sistem).</td></tr>
     <tr><td>Draf / Terbit</td><td>Jadual draf hanya dilihat admin. Selepas <b>Terbitkan</b>, semua MO boleh melihatnya.</td></tr>
     <tr><td>PIN</td><td>6 digit nombor untuk log masuk. Setiap pengguna ada PIN sendiri.</td></tr>
@@ -191,6 +192,7 @@ ul.chk pre{cursor:text}
     <li data-k="e3"><span class="tag w">WAJIB</span> Berikan PIN kepada setiap MO <b>secara peribadi</b> (tekan butang <span class="ui">WhatsApp</span> pada baris MO dalam tetingkap keputusan import), kemudian <b>padam fail PIN</b>. Jangan hantar ke kumpulan WhatsApp.</li>
     <li data-k="e4"><span class="tag w">WAJIB</span> Semak <b>baki CRK/CTR</b> dan <b>urutan giliran</b> setiap MO (butang Edit).</li>
     <li data-k="e5"><span class="tag d">Disyorkan</span> Tetapan → <b>Penunjuk giliran</b>: pilih MO pertama untuk FEV dan MCH. Hanya perlu jika anda menjana jadual dengan <b>Giliran automatik</b>.</li>
+    <li data-k="e7"><span class="tag w">WAJIB</span> Senarai MO → <span class="ui">Edit</span>: tandakan <b>Boleh On-call hari Jumaat</b> bagi MO yang boleh bertugas semasa waktu solat Jumaat. Tanpanya, On-call hari Jumaat dibiarkan kosong. <a href="#oncall">Lihat Bab 8</a></li>
     <li data-k="e6"><span class="tag d">Disyorkan</span> Minta setiap MO log masuk, tukar PIN, dan kemas kini nombor telefon.</li>
   </ul>
 
@@ -241,6 +243,8 @@ ul.chk pre{cursor:text}
     <li><b>Jadual Saya</b> — tugasan anda sahaja, sesi AM &amp; PM setiap hari.</li>
     <li><b>Jadual Bulanan</b> — jadual penuh semua MO (hanya selepas admin <b>menerbitkan</b> bulan tersebut).</li>
     <li>Tukar bulan dengan butang ‹ › di atas jadual.</li>
+    <li><b>On-call</b>: jika anda bertugas On-call pada sesuatu hari, Jadual Saya menunjukkan <b>On-call 1–2 ptg</b> pada tarikh itu, dan Dashboard menunjukkannya di bawah tugasan hari ini. Dalam Jadual Bulanan, ia ditanda dengan cip <b>OC</b>.</li>
+    <li>Tidak dapat bertugas On-call pada hari itu? Mohon cuti atau maklumkan admin supaya pengganti ditetapkan.</li>
   </ul>
   <figure class="pair"><img src="panduan_img/08-jadual-saya-di-telefon.png" width="390" height="844" loading="lazy" decoding="async" alt="Jadual Saya di telefon"><img src="panduan_img/09-dashboard-di-telefon.webp" width="390" height="844" loading="lazy" decoding="async" alt="Dashboard di telefon"><figcaption>Paparan di telefon bimbit.</figcaption></figure>
 </section>
@@ -303,15 +307,29 @@ ul.chk pre{cursor:text}
   <p>Gunakan <span class="ui">Sambung Giliran Bulan Lepas</span> jika FEV dan MCH bulan baharu perlu bermula dengan MO seterusnya.</p>
   <ul>
     <li>Sistem membaca FEV dan MCH terakhir dalam jadual bulan lepas, <b>termasuk yang anda edit</b>. Semua yang lain diisi OPD, kecuali cuti yang diluluskan.</li>
-    <li>Semak <b>MO pertama FEV</b> dan <b>MO pertama MCH</b> dalam tetingkap itu. Tukar jika perlu, kemudian tekan <span class="ui">Simpan Draf</span>.</li>
+    <li>On-call juga disambung, bermula dengan MO selepas On-call terakhir bulan lepas.</li>
+    <li>Semak <b>MO pertama FEV</b>, <b>MO pertama MCH</b> dan <b>MO pertama On-call</b> dalam tetingkap itu. Tukar jika perlu, kemudian tekan <span class="ui">Simpan Draf</span>.</li>
     <li>Mesyuarat, kursus dan tugasan lain bulan lepas <b>tidak disalin</b>. Isi sendiri selepas draf disimpan.</li>
     <li>Tugasan yang sudah diisi dalam draf bulan baharu akan diganti, kecuali cuti dan tukar sesi yang diluluskan. Sandaran dibuat secara automatik.</li>
   </ul>
+  <h3 id="oncall">On-call waktu rehat (1–2 petang)</h3>
+  <p>Setiap hari kerja, sistem memilih <b>seorang MO</b> untuk bertugas semasa waktu rehat. Ini berlaku setiap kali anda menekan <span class="ui">Jana Jadual</span> atau <span class="ui">Sambung Giliran Bulan Lepas</span>, dalam apa jua cara isi jadual.</p>
+  <ul>
+    <li><b>Tugas tambahan</b>: MO On-call tetap bertugas OPD, FEV atau MCH pada pagi dan petang. On-call tidak dikira dalam minimum staf setiap sesi atau had cuti serentak.</li>
+    <li><b>Adil</b>: MO yang paling sedikit On-call bulan itu dipilih dahulu. Jika bilangannya sama, sistem mengikut urutan giliran.</li>
+    <li><b>Tidak dipilih</b>: MO yang bercuti pada hari itu (termasuk separuh hari), atau yang berkursus, bertugas di PKD atau membuat lawatan sekolah.</li>
+    <li><b>Hari Jumaat</b>: waktu rehat ialah 12:15–2:45 petang. Hanya MO yang ditanda <b>Boleh On-call hari Jumaat</b> di Senarai MO dipilih.</li>
+    <li><b>Hujung minggu dan cuti umum</b>: tiada On-call.</li>
+    <li><b>Amaran</b>: hari kerja tanpa On-call disenaraikan dalam tetingkap Jana Jadual. Dashboard memberi amaran jika MO On-call hari ini bercuti atau tiada di klinik.</li>
+  </ul>
+  <p><b>Tukar On-call secara manual:</b> klik sel MO pengganti pada tarikh itu, tandakan <span class="ui">On-call waktu rehat</span>, kemudian tekan <span class="ui">Simpan Tugasan</span>. MO On-call sebelumnya diganti secara automatik. Pilihan manual dikekalkan apabila jadual dijana semula, kecuali MO itu kemudiannya bercuti.</p>
+  <div class="box tip"><b>Klinik tiada On-call?</b>Buka <span class="ui">Tetapan Sistem</span> → <b>Jenis Kerja</b> dan tekan butang nyahaktif pada baris <b>OC</b>. Sistem berhenti memilih On-call dan tidak lagi memberi amaran.</div>
   <h3>Cara membaca sel jadual</h3>
   <ul>
     <li><b>Satu kod</b>: tugasan yang sama pagi dan petang.</li>
     <li><b>Dua kod</b>: kod atas ialah tugasan pagi, kod bawah ialah tugasan petang. Di komputer, letakkan tetikus pada sel untuk melihat butirannya.</li>
     <li><b>Ikon pensel</b> di penjuru sel: tugasan itu pernah diubah selepas jadual dijana.</li>
+    <li><b>Cip OC</b>: MO itu bertugas On-call pada waktu rehat hari tersebut. Jika cip OC bergaris putus-putus jingga, MO itu tiada di klinik hari itu dan pengganti perlu ditetapkan.</li>
   </ul>
   <h3>Edit sel / tetapkan pengganti</h3>
   <figure><img src="panduan_img/15-edit-sel.png" width="1280" height="900" loading="lazy" decoding="async" alt="Edit sel"><figcaption>Klik mana-mana sel untuk menukar kod tugas atau menambah catatan.</figcaption></figure>
@@ -351,6 +369,7 @@ ul.chk pre{cursor:text}
   <ol class="steps">
     <li>Tekan <span class="ui">+ Tambah MO</span>.</li>
     <li>Isi nama, emel (sebagai ID akaun), telefon, tarikh mula, baki CRK/CTR. <b>Tarikh mula</b> ialah tarikh MO mula bertugas; hari sebelumnya ditanda OFF dalam jadual.</li>
+    <li>Tandakan <b>Boleh On-call hari Jumaat</b> jika MO itu boleh bertugas semasa waktu rehat Jumaat (12:15–2:45 petang, merangkumi waktu solat Jumaat). Biarkan kosong jika tidak.</li>
     <li>Sistem menjana <b>PIN awal</b> — berikan kepada MO secara peribadi. MO akan menukarnya semasa log masuk pertama.</li>
   </ol>
   <h3 id="csv">Import ramai MO sekaligus — guna Template CSV ⭐</h3>
@@ -410,6 +429,7 @@ ul.chk pre{cursor:text}
     <li><b>FEV dan MCH</b>: bilangan MO yang diagih setiap sesi oleh <b>Sambung Giliran Bulan Lepas</b> dan <b>Giliran automatik</b>. Contoh: MCH 2 bermaksud 2 MO pagi dan 2 MO petang.</li>
     <li><b>OPD</b>: untuk amaran kurang staf sahaja. MO yang tiada tugasan lain tetap diisi OPD.</li>
     <li><b>0</b> bermaksud tiada minimum. FEV atau MCH yang ditetapkan 0 tidak diagih secara automatik.</li>
+    <li><b>On-call (OC)</b>: dikira setiap hari, bukan setiap sesi. Lajur Min menunjukkan <b>1/hari</b>. Untuk mematikan On-call, nyahaktifkan kod OC. <a href="#oncall">Lihat Bab 8</a></li>
   </ul>
   <div class="box warn"><b>Had cuti turut berubah</b>Jika had cuti serentak ditetapkan <b>Automatik</b>, had = MO aktif − jumlah semua minimum. Contoh: 10 MO − 6 (3+1+2) = 4 MO boleh bercuti pada sesi yang sama. Jadual sedia ada tidak diagih semula sehingga anda menjananya semula.</div>
 </section>
@@ -505,6 +525,8 @@ ul.chk pre{cursor:text}
   <h2><span class="n">17</span> Soalan lazim &amp; penyelesaian masalah</h2>
   <details><summary>Saya tidak nampak jadual bulan depan.</summary>Admin belum <b>menerbitkan</b> jadual bulan tersebut. Jadual draf hanya dilihat admin.</details>
   <details><summary>Saya jana jadual tetapi semua MO ditanda OFF.</summary><b>Tarikh mula</b> MO selepas bulan yang dijana, atau <b>Tarikh tamat</b> sebelum bulan itu. Betulkan di <span class="ui">Senarai MO</span> → <span class="ui">Edit</span>, kemudian jana semula. Lihat <a href="#ad-jadual">Bab 8</a>.</details>
+  <details><summary>Hari Jumaat tiada On-call dan ada amaran.</summary>Tiada MO yang ditanda <b>Boleh On-call hari Jumaat</b>, atau semua MO yang ditanda sedang bercuti. Tandakan MO yang layak di <span class="ui">Senarai MO</span> → <span class="ui">Edit</span>, kemudian jana semula jadual atau tetapkan On-call secara manual. Lihat <a href="#oncall">Bab 8</a>.</details>
+  <details><summary>MO On-call hari ini bercuti kecemasan.</summary>Klik sel MO pengganti pada tarikh itu, tandakan <span class="ui">On-call waktu rehat</span>, kemudian simpan. Amaran di Dashboard hilang selepas pengganti ditetapkan.</details>
   <details><summary>Nama saya tiada di skrin log masuk.</summary>Minta admin semak akaun anda aktif dan tekan <span class="ui">Segerak senarai log masuk</span>.</details>
   <details><summary>PIN salah / akaun dikunci sementara.</summary>Selepas beberapa cubaan salah, sistem menyekat cubaan log masuk sementara. Tunggu beberapa minit, atau tekan <span class="ui">Lupa PIN?</span> untuk menerima pautan set semula melalui emel.</details>
   <details><summary>Permohonan cuti ditolak automatik.</summary>Mungkin baki cuti tidak mencukupi atau had MO bercuti serentak telah penuh pada tarikh tersebut.</details>
