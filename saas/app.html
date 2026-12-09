@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#087f8c">
 <meta name="description" content="Sistem Pengurusan Jadual Kerja Pegawai Perubatan">
 <title>MOnitor — Sistem Pengurusan Jadual MO</title>
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MOnitor%22%2C%22short_name%22%3A%22MOnitor%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22theme_color%22%3A%22%23087f8c%22%7D">
-<script>try{const u=localStorage.getItem("kkg-ui");if(u==="modern")document.documentElement.dataset.ui=u}catch(e){}</script>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MOnitor%22%2C%22short_name%22%3A%22MOnitor%22%2C%22display%22%3A%22fullscreen%22%2C%22start_url%22%3A%22.%22%2C%22theme_color%22%3A%22%23087f8c%22%7D">
+<script>/* Paparan asal: telefon = tema Asal, PC = tema Moden; kedua-duanya mod gelap. Pilihan pengguna (jika pernah ditukar) diutamakan. */try{const mob=matchMedia("(max-width:760px)").matches,u=localStorage.getItem("kkg-ui-pilih")||(mob?"asal":"modern"),t=localStorage.getItem("kkg-theme")||"dark";if(u==="modern")document.documentElement.dataset.ui=u;document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" onload="(document.fonts?document.fonts.load('900 16px &quot;Font Awesome 6 Free&quot;'):Promise.resolve()).then(()=>{if(!document.fonts||document.fonts.check('900 16px &quot;Font Awesome 6 Free&quot;'))document.documentElement.classList.add('fa-ok')}).catch(()=>{})">
 <style>
 :root{--primary:#087f8c;--primary2:#075b66;--navy:#123044;--bg:#f3f7f8;--surface:#fff;--surface2:#f7fafb;--text:#18313d;--muted:#71838c;--border:#e1eaed;--success:#16845b;--warning:#c47a13;--danger:#c53d48;--shadow:0 8px 26px rgba(22,54,67,.07);--radius:15px}
@@ -399,7 +399,7 @@ if (FIREBASE_READY) {
 /* =========================================================
    2. STATE
    ========================================================= */
-const state = {user:null,profile:null,privateProfile:null,role:null,route:"dashboard",mos:[],dutyTypes:[],holidays:[],leaves:[],swaps:[],announcements:[],schedule:null,month:monthKey(new Date()),selectedMO:null,loading:false,theme:localStorage.getItem("kkg-theme")||"light",listeners:[],dashboardTab:"harian",search:""};
+const state = {user:null,profile:null,privateProfile:null,role:null,route:"dashboard",mos:[],dutyTypes:[],holidays:[],leaves:[],swaps:[],announcements:[],schedule:null,month:monthKey(new Date()),selectedMO:null,loading:false,theme:localStorage.getItem("kkg-theme")||"dark",listeners:[],dashboardTab:"harian",search:""};
 const DEFAULT_DUTIES = [
  ["OPD","Rawatan Pesakit Luar","OPD","#2563EB",3],["FEV","Klinik Fever","FEVER","#DC2626",1],["KIA","Kesihatan Ibu & Anak","KIA","#DB2777",2],
  ["MTG","Mesyuarat","LAIN","#7C3AED",null],["KRS","Kursus","LAIN","#9333EA",null],["CME","Continuous Medical Education","LAIN","#6D28D9",null],["LAW","Lawatan Sekolah","LAIN","#0891B2",null],["PKD","Tugas di PKD","LAIN","#0E7490",null],["OC","On-call","LAIN","#B91C1C",null],["KS","Klinik Sabtu","LAIN","#EA580C",null],["DM","Klinik Diabetes","LAIN","#16A34A",null],["HPT","Klinik Hipertensi","LAIN","#15803D",null],["TB","Klinik TB","LAIN","#854D0E",null],["MTAC","MTAC","LAIN","#65A30D",null],["PROG","Program Komuniti","LAIN","#0D9488",null],["AUD","Audit","LAIN","#475569",null],["PENT","Pentadbiran","LAIN","#334155",null],["STOR","Pengurusan Stor","LAIN","#78716C",null],["CUTI","Cuti","CUTI","#FACC15",null],["OFF","Off / Rehat","OFF","#E5E7EB",null]
@@ -662,9 +662,14 @@ $("#forgotBtn").onclick=async()=>{const emMode=!$("#emailLoginForm").classList.c
 $("#logoutBtn").onclick=async()=>{if(!auth)return;await logAction("Logout");await fb.signOut(auth)};
 
 const UI_COLORS={asal:"#087f8c",modern:"#6366f1"};
-function setUI(u){if(!["asal","modern"].includes(u))u="asal";if(u==="asal")delete document.documentElement.dataset.ui;else document.documentElement.dataset.ui=u;try{localStorage.setItem("kkg-ui",u)}catch(e){}$$("[data-ui-opt]").forEach(b=>b.classList.toggle("active",b.dataset.uiOpt===u));const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=UI_COLORS[u]}
-$$("[data-ui-opt]").forEach(b=>b.onclick=()=>{setUI(b.dataset.uiOpt);if(state.user&&["jadual","saya","dashboard"].includes(state.route))renderPage()});
+function setUI(u,pilih){if(!["asal","modern"].includes(u))u="asal";if(pilih)try{localStorage.setItem("kkg-ui-pilih",u)}catch(e){}if(u==="asal")delete document.documentElement.dataset.ui;else document.documentElement.dataset.ui=u;try{localStorage.setItem("kkg-ui",u)}catch(e){}$$("[data-ui-opt]").forEach(b=>b.classList.toggle("active",b.dataset.uiOpt===u));const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=UI_COLORS[u]}
+$$("[data-ui-opt]").forEach(b=>b.onclick=()=>{setUI(b.dataset.uiOpt,true);if(state.user&&["jadual","saya","dashboard"].includes(state.route))renderPage()});
 setUI(document.documentElement.dataset.ui||"asal");
+/* Telefon: masuk paparan penuh secara automatik pada sentuhan pertama (pelayar tidak membenarkannya tanpa sentuhan). Tidak diulang jika pengguna keluar sendiri. */
+{const mob=matchMedia("(max-width:760px)").matches,standalone=matchMedia("(display-mode:fullscreen),(display-mode:standalone)").matches;
+ if(mob&&!standalone){const go=()=>{document.removeEventListener("pointerdown",go,true);try{if(sessionStorage.getItem("kkg-full-keluar"))return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f&&!(document.fullscreenElement||document.webkitFullscreenElement))Promise.resolve(f.call(el)).catch(()=>{})}catch(e){}};
+  document.addEventListener("pointerdown",go,true);
+  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)try{sessionStorage.setItem("kkg-full-keluar","1")}catch(e){}})}}
 $("#waTopBtn").onclick=()=>{if(state.user)route("makluman")};
 $("#themeBtn").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";localStorage.setItem("kkg-theme",state.theme);setTheme()};
 function closeSidebar(){$("#sidebar").classList.remove("open");$("#mobileOverlay").classList.remove("show")}
