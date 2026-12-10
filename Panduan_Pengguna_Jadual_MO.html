@@ -399,6 +399,13 @@ Terima kasih.
   <ul>
     <li>Apabila diluluskan: baki CRK/CTR ditolak, sel jadual ditanda cuti, dan <b>pengganti FEV/MCH</b> dicari secara automatik.</li>
     <li><span class="ui">Batal cuti</span> pada cuti yang sudah lulus akan memulangkan baki dan membuka semula sel jadual.</li>
+    <li>Dalam dialog Batal cuti, pilihan <b>Pulihkan tugasan asal</b> ditanda secara lalai:
+      <ul>
+        <li><b>Ditanda:</b> MO kembali kepada FEV, MCH atau On-call asal, dan pengganti yang ditetapkan sistem kembali kepada OPD.</li>
+        <li><b>Tidak ditanda:</b> MO diberi OPD, dan pengganti kekal.</li>
+        <li>Pengganti yang telah diubah sendiri oleh Admin dalam Jadual Bulanan tidak disentuh. Dalam kes itu, MO diberi OPD.</li>
+      </ul>
+    </li>
   </ul>
   <h3>Permintaan MO untuk membatalkan cuti yang telah lulus</h3>
   <p>Rekod ditanda <b>MO minta batal</b> (sebab dipaparkan apabila tetikus diletakkan pada tanda itu), dan amaran dipaparkan di Dashboard.</p>
@@ -410,7 +417,7 @@ Terima kasih.
   <p>Apabila MO menggunakan <span class="ui">Maklum MC / Kecemasan</span>, sistem terus merekod cuti, menolak baki, dan menetapkan pengganti OPD bagi FEV, MCH atau On-call. Rekod ini ditanda <b>Auto · perlu semakan</b>, dan amaran dipaparkan di Dashboard.</p>
   <ul>
     <li><span class="ui">Sahkan</span>: cuti dan pengganti dikekalkan.</li>
-    <li><span class="ui">Batal cuti</span>: jika tidak sah. Baki dipulangkan dan petak CUTI ditukar semula kepada OPD. <b>Pengganti yang ditetapkan sistem tidak dibuang secara automatik</b>; ubah sendiri dalam Jadual Bulanan jika perlu.</li>
+    <li><span class="ui">Batal cuti</span>: jika tidak sah. Baki dipulangkan dan petak CUTI ditukar semula kepada OPD. Tanda <b>Pulihkan tugasan asal</b> supaya MO kembali kepada tugasan asalnya (termasuk On-call) dan pengganti kembali kepada OPD.</li>
     <li>Jika sistem tidak menemui pengganti yang layak, atau OPD jatuh di bawah minimum, amaran dipaparkan dalam rekod dan dalam mesej MO kepada Admin.</li>
   </ul>
 </section>
