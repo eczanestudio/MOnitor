@@ -260,13 +260,21 @@ ul.chk pre{cursor:text}
     <li>Selepas menghantar, sistem bertanya sama ada anda mahu memaklumkan Admin melalui WhatsApp. Tekan <span class="ui">Hantar melalui WhatsApp</span> untuk membuka mesej yang siap diisi.</li>
   </ol>
   <h3 id="mc-ck">MC dan cuti kecemasan</h3>
-  <p><b>MC (Cuti Sakit)</b> ialah apabila anda sendiri sakit. <b>CK (Cuti Kecemasan)</b> ialah untuk urusan kecemasan, contohnya kematian ahli keluarga. Kedua-duanya direkod oleh <b>Admin</b>, bukan dipohon melalui borang cuti.</p>
+  <p><b>MC (Cuti Sakit)</b> ialah apabila anda sendiri sakit. <b>CK (Cuti Kecemasan)</b> ialah untuk urusan kecemasan, contohnya kematian ahli keluarga. MC dan CK tidak dipohon melalui borang cuti biasa. Gunakan butang <span class="ui">Maklum MC / Kecemasan</span>, dan sistem akan terus merekodnya.</p>
   <ol class="steps">
     <li>Tekan <span class="ui">Maklum MC / Kecemasan</span> di Dashboard, atau tekan tarikh berkenaan dalam Jadual Saya.</li>
-    <li>Pilih jenis (MC atau CK), tarikh, sesi, dan tulis sebab ringkas.</li>
-    <li>Tekan <span class="ui">Hantar kepada Admin</span>. WhatsApp dibuka dengan mesej siap diisi, termasuk tugasan asal anda pada hari itu.</li>
-    <li>Admin akan merekod cuti dalam sistem dan mengatur pengganti.</li>
+    <li>Pilih jenis (MC atau CK), tarikh (<b>hari ini atau esok sahaja</b>), sesi, dan tulis sebab ringkas.</li>
+    <li>Tekan <span class="ui">Rekod &amp; sediakan mesej</span>. Sistem akan:
+      <ul>
+        <li>merekod cuti anda (status <b>Lulus</b>, perlu semakan Admin) dan menolak baki MC/CK serta-merta;</li>
+        <li>menukar petak anda dalam jadual kepada CUTI;</li>
+        <li>jika anda bertugas <b>FEV, MCH atau On-call</b>, memilih seorang MO yang bertugas OPD sebagai pengganti dan mengemas kini jadual.</li>
+      </ul>
+    </li>
+    <li>Satu senarai butang dipaparkan: <span class="ui">Hantar kepada Admin</span> dan <span class="ui">Hantar kepada</span> setiap pengganti. Tekan setiap butang untuk membuka WhatsApp dengan mesej siap ditaip, kemudian tekan <em>Send</em>. Butang yang sudah ditekan ditanda ✓.</li>
   </ol>
+  <div class="box tip"><b>Terlepas menghantar?</b>Dalam senarai cuti anda, tekan butang <span class="ui">Mesej</span> pada rekod MC/CK tersebut untuk membuka semula senarai butang.</div>
+  <div class="box warn"><b>Untuk tarikh lain</b>MC atau CK selain hari ini dan esok perlu dimaklumkan terus kepada Admin.</div>
   <h3>Ingatkan Admin</h3>
   <p>Jika permohonan cuti anda masih <b>Menunggu</b> lebih daripada 2 hari, butang <span class="ui">Ingatkan</span> muncul di senarai cuti. Tekan untuk menghantar mesej ingatan kepada Admin melalui WhatsApp.</p>
   <div class="box tip"><b>Automatik</b>Sistem mengira bilangan hari (tidak termasuk hujung minggu &amp; cuti umum) dan memeriksa baki cuti anda. Jika anda bertugas FEV/MCH pada tarikh cuti, sistem mencari pengganti apabila cuti diluluskan.</div>
@@ -387,6 +395,13 @@ Terima kasih.
     <li>Apabila diluluskan: baki CRK/CTR ditolak, sel jadual ditanda cuti, dan <b>pengganti FEV/MCH</b> dicari secara automatik.</li>
     <li><span class="ui">Batal cuti</span> pada cuti yang sudah lulus akan memulangkan baki dan membuka semula sel jadual.</li>
   </ul>
+  <h3>MC / cuti kecemasan yang direkod automatik</h3>
+  <p>Apabila MO menggunakan <span class="ui">Maklum MC / Kecemasan</span>, sistem terus merekod cuti, menolak baki, dan menetapkan pengganti OPD bagi FEV, MCH atau On-call. Rekod ini ditanda <b>Auto · perlu semakan</b>, dan amaran dipaparkan di Dashboard.</p>
+  <ul>
+    <li><span class="ui">Sahkan</span>: cuti dan pengganti dikekalkan.</li>
+    <li><span class="ui">Batal cuti</span>: jika tidak sah. Baki dipulangkan dan petak CUTI ditukar semula kepada OPD. <b>Pengganti yang ditetapkan sistem tidak dibuang secara automatik</b>; ubah sendiri dalam Jadual Bulanan jika perlu.</li>
+    <li>Jika sistem tidak menemui pengganti yang layak, atau OPD jatuh di bawah minimum, amaran dipaparkan dalam rekod dan dalam mesej MO kepada Admin.</li>
+  </ul>
 </section>
 
 <section id="ad-swap" data-r="a">
@@ -492,7 +507,8 @@ Terima kasih.
     <tr><td>Jawapan tukar sesi</td><td><b>MO → pemohon</b></td><td>Rakan menekan Setuju atau Tolak</td></tr>
     <tr><td>Minta ganti On-call</td><td><b>MO → rakan MO / kumpulan</b></td><td>MO On-call tidak dapat bertugas waktu rehat</td></tr>
     <tr><td>Permohonan cuti dihantar</td><td><b>MO → Admin</b></td><td>MO menghantar permohonan cuti (lihat <a href="#mo-cuti">Bab 4</a>)</td></tr>
-    <tr><td>Maklum MC / cuti kecemasan</td><td><b>MO → Admin</b></td><td>MO sakit (MC) atau ada kecemasan (CK)</td></tr>
+    <tr><td>Maklum MC / cuti kecemasan</td><td><b>MO → Admin</b></td><td>MO sakit (MC) atau ada kecemasan (CK); cuti dan pengganti sudah direkod sistem</td></tr>
+    <tr><td>Makluman kepada pengganti</td><td><b>MO → MO pengganti</b></td><td>Sistem menetapkan MO OPD sebagai pengganti FEV, MCH atau On-call</td></tr>
     <tr><td>Pertanyaan tentang jadual</td><td><b>MO → Admin</b></td><td>MO menekan Tanya Admin pada sesuatu tarikh</td></tr>
     <tr><td>Ingatan permohonan belum diputuskan</td><td><b>MO → Admin / rakan</b></td><td>Permohonan cuti atau tukar sesi menunggu lebih 2 hari</td></tr>
   </table>

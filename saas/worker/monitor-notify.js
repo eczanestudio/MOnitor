@@ -19,6 +19,7 @@
 //   POST /otp     {telefon}                       — hantar kod OTP percubaan (awam, terhad)
 //   POST /otpv    {telefon, kod}                  — sahkan OTP → tiket (awam, terhad)
 //   POST /trial   {appId, ticket}                 — cipta klinik percubaan + admin secara automatik (awam, perlu tiket OTP)
+//   POST /mcck    {idToken, cid, jenis, tarikh, sesi, sebab} — MO maklum MC / CK: rekod cuti, tolak baki, pilih pengganti OPD (MO sendiri hantar WhatsApp)
 //   POST /remind  {idToken, dry?}                 — senarai / hantar peringatan tamat langganan (pemilik sahaja; dry:true = pratonton)
 //   Cron (scheduled) — peringatan automatik setiap pagi jika dihidupkan di Konsol → Peringatan (Settings → Triggers → Cron: "0 1 * * *" = 9:00 pagi MYT)
 //
@@ -54,6 +55,7 @@ export default {
       if (path === "/remind") return json(await remindRoute(env, body));
       if (path === "/otpv") return json(await otpVerify(env, body));
       if (path === "/trial") return json(await trial(env, body));
+      if (path === "/mcck") return json(await mcck(env, body));
       return json({ ok: false, error: "laluan" }, 404);
     } catch (e) { return json({ ok: false, error: String(e.message || e) }, e.status || 500); }
   }
@@ -429,4 +431,134 @@ async function turnstileOk(env, token, ip) {
   const j = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: fd })).json().catch(() => ({}));
   if (!j.success) throw fail("Pengesahan keselamatan gagal. Muat semula halaman dan cuba lagi.", 403);
   return true;
+}
+
+/* ================================================================
+   /mcck — MO maklum MC / Cuti Kecemasan (hari ini atau esok).
+   Sistem terus: rekod cuti (lulus, perlu semakan Admin), tolak baki serta-merta,
+   tukar petak MO kepada CUTI, pilih pengganti OPD bagi FEV/MCH/On-call.
+   Mesej WhatsApp dihantar SENDIRI oleh MO dari aplikasi (bukan Fonnte).
+   Ditulis dengan akaun Worker supaya MO tidak perlu kuasa menulis jadual.
+   ================================================================ */
+const OC_AWAY_W = ["CUTI", "OFF", "KRS", "PKD", "LAW"];
+const fp = (...seg) => seg.map(s => "`" + String(s).replace(/`/g, "\\`") + "`").join(".");
+async function mcck(env, b) {
+  const cid = String(b.cid || ""), jenis = String(b.jenis || ""), tarikh = String(b.tarikh || ""), sesi = String(b.sesi || ""), sebab = String(b.sebab || "").trim().slice(0, 300);
+  if (!/^[A-Za-z0-9_-]{2,64}$/.test(cid)) throw fail("Klinik tidak sah");
+  if (!["MC", "CK"].includes(jenis)) throw fail("Jenis mesti MC atau CK");
+  if (!["penuh", "pagi", "petang"].includes(sesi)) throw fail("Sesi tidak sah");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw fail("Tarikh tidak sah");
+  if (!sebab) throw fail("Sila nyatakan sebab");
+
+  // 1. Sahkan MO: Firestore sendiri menyemak token apabila MO membaca dokumen pengguna sendiri
+  if (!b.idToken || typeof b.idToken !== "string") throw fail("Perlu log masuk", 401);
+  let uid; try { uid = JSON.parse(atob(b.idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).user_id; } catch { throw fail("Token tidak sah", 401); }
+  if (!/^[A-Za-z0-9]{10,64}$/.test(uid || "")) throw fail("Token tidak sah", 401);
+  const C = `clinics/${cid}`;
+  const ur = await fetch(`${FS(env)}/${C}/users/${uid}`, { headers: { Authorization: "Bearer " + b.idToken } });
+  if (!ur.ok) throw fail("Akses ditolak", 403);
+  const me = dec({ mapValue: { fields: (await ur.json()).fields || {} } });
+  if (me.role !== "mo" || me.aktif !== true) throw fail("Hanya MO aktif boleh menggunakan fungsi ini", 403);
+
+  const tok = await workerToken(env), H = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
+  const getDoc = async p => { const r = await fetch(`${FS(env)}/${p}`, { headers: H }); if (r.status === 404) return null; if (!r.ok) throw fail(`Baca ${p.split("/").slice(-2).join("/")} gagal: ${r.status}`, 502); const j = await r.json(); return { data: dec({ mapValue: { fields: j.fields || {} } }), updateTime: j.updateTime }; };
+
+  // 2. Klinik boleh ditulis (aktif / percubaan, belum melepasi tamat + tangguh)
+  const cl = await getDoc(C); if (!cl) throw fail("Klinik tidak dijumpai", 404);
+  const tamatMs = Date.parse(cl.data.tamat || 0), tangguh = Number(cl.data.tangguhHari ?? 3);
+  if (!["aktif", "percubaan"].includes(cl.data.status) || !(Date.now() < tamatMs + tangguh * 864e5)) throw fail("Langganan klinik tidak aktif — sila hubungi Admin", 403);
+
+  // 3. Tarikh: hari ini atau esok (waktu Malaysia), hari bekerja
+  const dk = t => new Date(t + MYT).toISOString().slice(0, 10), now = Date.now(), hariIni = dk(now), esok = dk(now + 864e5);
+  if (tarikh !== hariIni && tarikh !== esok) throw fail("MC / cuti kecemasan hanya boleh dimaklumkan untuk hari ini atau esok. Untuk tarikh lain, hubungi Admin.");
+  const [y, m, d] = tarikh.split("-").map(Number), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  if (wd === 0 || wd === 6) throw fail("Tarikh itu hujung minggu");
+  const holidays = await fsList(env, H, `${C}/holidays`);
+  if (holidays.some(h => h.tarikh === tarikh)) throw fail("Tarikh itu cuti umum");
+
+  // 4. Jadual bulan itu (mesti diterbitkan)
+  const mk = tarikh.slice(0, 7), day = String(d), SP = `${C}/schedules/${mk}`;
+  const sd = await getDoc(SP); if (!sd || sd.data.status !== "diterbitkan") throw fail("Jadual bulan itu belum diterbitkan — sila hubungi Admin");
+  const days = sd.data.days || {}, dd = days[day] || {}, mine = dd[uid] || {};
+  const SS = sesi === "penuh" ? ["am", "pm"] : sesi === "pagi" ? ["am"] : ["pm"];
+  if (SS.every(s => (mine[s]?.codes || []).includes("CUTI"))) throw fail("Anda sudah direkod bercuti pada sesi itu");
+
+  // 5. Data MO, admin & minimum staf
+  const users = (await fsList(env, H, `${C}/users`)).map(u => ({ ...u, uid: u.uid || u.id }));
+  const mos = users.filter(u => u.role === "mo" && u.aktif !== false && u.uid !== uid);
+  const admins = users.filter(u => u.role === "admin" && u.aktif !== false).map(a => ({ nama: a.nama || "Admin", telefon: a.telefon || "", sapaan: a.sapaan || "" }));
+  const duties = await fsList(env, H, `${C}/dutyTypes`).catch(() => []);
+  const minOf = k => Number(duties.find(x => x.kod === k)?.minStaff || 0), ocOn = duties.find(x => x.kod === "OC")?.aktif !== false && !!duties.find(x => x.kod === "OC");
+
+  // 6. Sel baharu MO pemohon
+  const nm = me.nama || "MO", cells = {}, changes = [], amaran = [], tiadaCalon = [], ganti = {};
+  const cuti = { codes: ["CUTI"], locked: true, lockSource: "leave", note: `${jenis} — dimaklum MO (automatik)` };
+  const newMine = { ...mine }; for (const s of SS) newMine[s] = cuti; cells[uid] = newMine;
+  const txt = c => (c?.codes || []).join("+") || "—";
+  changes.push({ uid, nama: nm, jenis: "cuti", dari: `${txt(mine.am)} / ${txt(mine.pm)}`, ke: `${txt(newMine.am)} / ${txt(newMine.pm)}`, sebab: `${jenis} (${sesi}) – ${sebab} [dimaklum MO, automatik]` });
+
+  // 7. Pengganti FEV / MCH (kod lama KIA) daripada MO yang hanya bertugas OPD pada sesi itu
+  const monthCnt = (u, code) => Object.values(days).reduce((n, x) => n + ["am", "pm"].filter(s => (x?.[u]?.[s]?.codes || []).includes(code)).length, 0);
+  const cur = u => cells[u] || dd[u] || {};
+  for (const s of SS) for (const code of (mine[s]?.codes || []).filter(c => c === "FEV" || c === "KIA")) {
+    const need = minOf(code), have = Object.keys({ ...dd, ...cells }).filter(u => u !== uid && (cur(u)[s]?.codes || []).includes(code)).length;
+    if (need && have >= need) continue;
+    const o = s === "am" ? "pm" : "am";
+    const cand = mos.filter(mo => { const a = cur(mo.uid)[s]; return a && !a.locked && (a.codes || []).length === 1 && a.codes[0] === "OPD"; })
+      .sort((p, q) => { const pf = u => (cur(u)[o]?.codes || []).includes(code) ? 0 : 1; return pf(p.uid) - pf(q.uid) || monthCnt(p.uid, code) - monthCnt(q.uid, code) || (p.urutan || 999) - (q.urutan || 999); })[0];
+    const lbl = code === "KIA" ? "MCH" : code;
+    if (!cand) { tiadaCalon.push({ kod: lbl, sesi: s }); continue; }
+    cells[cand.uid] = { ...cur(cand.uid), [s]: { codes: [code], locked: false, lockSource: "system", note: `Pengganti ${lbl} (${jenis} ${nm})` } };
+    changes.push({ uid: cand.uid, nama: cand.nama || "", jenis: "pengganti", dari: "OPD", ke: lbl, sebab: `Ganti ${nm} (${jenis}) sesi ${s === "am" ? "pagi" : "petang"} [automatik]` });
+    (ganti[cand.uid] ??= { uid: cand.uid, nama: cand.nama || "", telefon: cand.telefon || "", sapaan: cand.sapaan || "", tugas: [] }).tugas.push({ kod: lbl, sesi: s });
+  }
+
+  // 8. Pengganti On-call (waktu rehat) — jika MO pemohon On-call dan tidak hadir waktu rehat (penuh / pagi)
+  const ocDay = sd.data.oncall?.[day], ocUids = ocDay?.uids || [];
+  let newOc = null;
+  if (ocOn && ocUids.includes(uid) && sesi !== "petang") {
+    const fri = wd === 5, ocCnt = u => Object.values(sd.data.oncall || {}).filter(x => (x?.uids || []).includes(u)).length;
+    const away = u => ["am", "pm"].some(s => (cur(u)[s]?.codes || []).some(c => OC_AWAY_W.includes(c)));
+    const cand = mos.filter(mo => !ocUids.includes(mo.uid) && !away(mo.uid) && (!fri || mo.ocJumaat === true))
+      .sort((p, q) => ocCnt(p.uid) - ocCnt(q.uid) || (ganti[p.uid] ? 1 : 0) - (ganti[q.uid] ? 1 : 0) || (p.urutan || 999) - (q.urutan || 999))[0];
+    if (!cand) tiadaCalon.push({ kod: "OC", sesi: "rehat" });
+    else {
+      newOc = { uids: ocUids.map(u => u === uid ? cand.uid : u), locked: true };
+      changes.push({ uid: cand.uid, nama: cand.nama || "", jenis: "oncall", dari: "OC: " + nm, ke: "OC", sebab: `Ganti On-call ${nm} (${jenis}) [automatik]` });
+      (ganti[cand.uid] ??= { uid: cand.uid, nama: cand.nama || "", telefon: cand.telefon || "", sapaan: cand.sapaan || "", tugas: [] }).tugas.push({ kod: "OC", sesi: fri ? "12:15–2:45 ptg" : "1–2 ptg" });
+    }
+  }
+
+  // 9. Amaran OPD di bawah minimum selepas pengganti diambil
+  for (const s of SS) { const mOPD = minOf("OPD"); if (!mOPD) continue; const n = Object.keys({ ...dd, ...cells }).filter(u => u !== uid && (cur(u)[s]?.codes || []).includes("OPD")).length; if (n < mOPD) amaran.push(`OPD sesi ${s === "am" ? "pagi" : "petang"} tinggal ${n} orang (minimum ${mOPD})`); }
+  if (tiadaCalon.length) amaran.push("Tiada pengganti layak untuk: " + tiadaCalon.map(x => `${x.kod} (${x.sesi === "am" ? "pagi" : x.sesi === "pm" ? "petang" : x.sesi})`).join(", ") + " — Admin perlu atur sendiri");
+
+  // 10. Baki cuti (tolak serta-merta)
+  const n = sesi === "penuh" ? 1 : 0.5, pv = await getDoc(`${C}/userPrivate/${uid}`);
+  const baki = { ...(pv?.data?.bakiCuti || {}) }; const bakiBaru = Number(baki[jenis] || 0) - n;
+  if (bakiBaru < 0) amaran.push(`Baki ${jenis} menjadi negatif (${bakiBaru})`);
+
+  // 11. Tulis semua sekali (commit atomik; jadual & baki dikunci dengan updateTime)
+  const nowD = new Date(), iso = nowD.toISOString(), lid = rnd(20), DOC = p => DOCN(env, `${C}/${p}`);
+  const entries = changes.map(c => ({ ...c, tarikh, masa: iso, oleh: nm + " (automatik)", olehUid: uid }));
+  const daysPatch = { [day]: Object.fromEntries(Object.entries(cells)) }, mask = Object.keys(cells).map(u => fp("days", day, u));
+  const schFields = { days: daysPatch, updatedAt: nowD, updatedBy: uid };
+  if (newOc) { schFields.oncall = { [day]: newOc }; mask.push(fp("oncall", day)); }
+  mask.push("updatedAt", "updatedBy");
+  const pengganti = Object.values(ganti);
+  const writes = [
+    { update: { name: DOC(`schedules/${mk}`), fields: encF(schFields) }, updateMask: { fieldPaths: mask }, currentDocument: { updateTime: sd.updateTime },
+      updateTransforms: [{ fieldPath: "perubahan", appendMissingElements: { values: entries.map(enc) } }] },
+    { update: { name: DOC(`leaves/${lid}`), fields: encF({ uid, namaMO: nm, jenis, mula: tarikh, tamat: tarikh, sesi, jumlahHari: n, hariDitolak: n, sebab, status: "lulus", sumber: "mo_auto", perluSemak: true, catatanAdmin: "Dimaklum oleh MO — direkod automatik, perlu semakan Admin", pengganti: pengganti.map(g => ({ uid: g.uid, nama: g.nama, tugas: g.tugas })), amaran, tugasAsal: { am: mine.am?.codes || [], pm: mine.pm?.codes || [] }, createdAt: nowD, decidedAt: nowD, decidedBy: "sistem" }) }, currentDocument: { exists: false } },
+    { update: { name: DOC(`leaveSlots/${lid}`), fields: encF({ uid, mula: tarikh, tamat: tarikh, sesi, jenis, status: "lulus" }) } },
+    pv ? { update: { name: DOC(`userPrivate/${uid}`), fields: encF({ bakiCuti: { [jenis]: bakiBaru } }) }, updateMask: { fieldPaths: [fp("bakiCuti", jenis)] }, currentDocument: { updateTime: pv.updateTime } }
+       : { update: { name: DOC(`userPrivate/${uid}`), fields: encF({ bakiCuti: { [jenis]: bakiBaru } }) }, currentDocument: { exists: false } },
+    { update: { name: DOC(`auditLog/${rnd(20)}`), fields: encF({ uid, nama: nm, tindakan: `${jenis} dimaklum MO (automatik)`, butiran: `${tarikh} (${sesi}) – ${sebab}${pengganti.length ? " · Pengganti: " + pengganti.map(g => g.nama + " " + g.tugas.map(t => t.kod).join("+")).join(", ") : ""}${amaran.length ? " · " + amaran.join("; ") : ""}`, masa: nowD }) } }
+  ];
+  const cr = await fetch(`https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents:commit`, { method: "POST", headers: H, body: JSON.stringify({ writes }) });
+  if (!cr.ok) { const e = await cr.json().catch(() => ({})); const msg = e.error?.message || String(cr.status);
+    if (/precondition|FAILED_PRECONDITION|updateTime/i.test(msg + (e.error?.status || ""))) throw fail("Jadual baru sahaja dikemas kini oleh orang lain. Sila cuba sekali lagi.", 409);
+    throw fail("Gagal menyimpan: " + msg, 500); }
+
+  return { ok: true, leaveId: lid, jenis, tarikh, sesi, n, bakiBaru, sebab, tugasAsal: { am: mine.am?.codes || [], pm: mine.pm?.codes || [] }, pengganti, admin: admins, amaran };
 }
