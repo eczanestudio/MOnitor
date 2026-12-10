@@ -86,7 +86,9 @@ service cloud.firestore {
    match /leaves/{id} {
     allow read: if isOwner() || (member(cid) && notSuspended(cid) && (cUser(cid).role == 'admin' || resource.data.uid == request.auth.uid));
     allow create: if isAdmin(cid) || (mine(cid) && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'menunggu' && validLeave(request.resource.data) && request.resource.data.hariDitolak == 0);
-    allow update: if isAdmin(cid) || (mine(cid) && resource.data.uid == request.auth.uid && resource.data.status == 'menunggu' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'dibatal');
+    allow update: if isAdmin(cid) || (mine(cid) && resource.data.uid == request.auth.uid && resource.data.status == 'menunggu' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'dibatal')
+      // MO minta batal cuti yang telah lulus: hanya medan mintaBatal {sebab, masa}
+      || (mine(cid) && resource.data.uid == request.auth.uid && resource.data.status == 'lulus' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mintaBatal']) && request.resource.data.mintaBatal.keys().hasOnly(['sebab','masa']) && request.resource.data.mintaBatal.sebab is string && request.resource.data.mintaBatal.sebab.size() > 0 && request.resource.data.mintaBatal.sebab.size() <= 500);
     allow delete: if false;
    }
    match /swaps/{id} {

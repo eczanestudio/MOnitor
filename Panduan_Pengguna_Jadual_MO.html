@@ -275,6 +275,11 @@ ul.chk pre{cursor:text}
   </ol>
   <div class="box tip"><b>Terlepas menghantar?</b>Dalam senarai cuti anda, tekan butang <span class="ui">Mesej</span> pada rekod MC/CK tersebut untuk membuka semula senarai butang.</div>
   <div class="box warn"><b>Untuk tarikh lain</b>MC atau CK selain hari ini dan esok perlu dimaklumkan terus kepada Admin.</div>
+  <h3 id="minta-batal">Batal cuti</h3>
+  <ul>
+    <li><b>Masih Menunggu:</b> tekan <span class="ui">Batal</span> dalam senarai cuti. Permohonan terus dibatalkan.</li>
+    <li><b>Sudah Lulus:</b> tekan <span class="ui">Minta batal</span>, kemudian tulis sebab. Permintaan direkod dalam sistem dan anda boleh memaklumkan Admin melalui WhatsApp (mesej siap ditaip). Cuti hanya dibatalkan selepas Admin bersetuju; baki dipulangkan dan petak jadual dibuka semula.</li>
+  </ul>
   <h3>Ingatkan Admin</h3>
   <p>Jika permohonan cuti anda masih <b>Menunggu</b> lebih daripada 2 hari, butang <span class="ui">Ingatkan</span> muncul di senarai cuti. Tekan untuk menghantar mesej ingatan kepada Admin melalui WhatsApp.</p>
   <div class="box tip"><b>Automatik</b>Sistem mengira bilangan hari (tidak termasuk hujung minggu &amp; cuti umum) dan memeriksa baki cuti anda. Jika anda bertugas FEV/MCH pada tarikh cuti, sistem mencari pengganti apabila cuti diluluskan.</div>
@@ -395,6 +400,12 @@ Terima kasih.
     <li>Apabila diluluskan: baki CRK/CTR ditolak, sel jadual ditanda cuti, dan <b>pengganti FEV/MCH</b> dicari secara automatik.</li>
     <li><span class="ui">Batal cuti</span> pada cuti yang sudah lulus akan memulangkan baki dan membuka semula sel jadual.</li>
   </ul>
+  <h3>Permintaan MO untuk membatalkan cuti yang telah lulus</h3>
+  <p>Rekod ditanda <b>MO minta batal</b> (sebab dipaparkan apabila tetikus diletakkan pada tanda itu), dan amaran dipaparkan di Dashboard.</p>
+  <ul>
+    <li><span class="ui">Batal cuti</span>: bersetuju. Sebab pembatalan diisi automatik daripada permintaan MO.</li>
+    <li><span class="ui">Tolak permintaan</span>: cuti kekal. Mesej makluman untuk MO disediakan di halaman Makluman WA.</li>
+  </ul>
   <h3>MC / cuti kecemasan yang direkod automatik</h3>
   <p>Apabila MO menggunakan <span class="ui">Maklum MC / Kecemasan</span>, sistem terus merekod cuti, menolak baki, dan menetapkan pengganti OPD bagi FEV, MCH atau On-call. Rekod ini ditanda <b>Auto · perlu semakan</b>, dan amaran dipaparkan di Dashboard.</p>
   <ul>
@@ -509,6 +520,7 @@ Terima kasih.
     <tr><td>Permohonan cuti dihantar</td><td><b>MO → Admin</b></td><td>MO menghantar permohonan cuti (lihat <a href="#mo-cuti">Bab 4</a>)</td></tr>
     <tr><td>Maklum MC / cuti kecemasan</td><td><b>MO → Admin</b></td><td>MO sakit (MC) atau ada kecemasan (CK); cuti dan pengganti sudah direkod sistem</td></tr>
     <tr><td>Makluman kepada pengganti</td><td><b>MO → MO pengganti</b></td><td>Sistem menetapkan MO OPD sebagai pengganti FEV, MCH atau On-call</td></tr>
+    <tr><td>Minta batal cuti yang telah lulus</td><td><b>MO → Admin</b></td><td>MO menekan Minta batal pada cuti yang sudah diluluskan</td></tr>
     <tr><td>Pertanyaan tentang jadual</td><td><b>MO → Admin</b></td><td>MO menekan Tanya Admin pada sesuatu tarikh</td></tr>
     <tr><td>Ingatan permohonan belum diputuskan</td><td><b>MO → Admin / rakan</b></td><td>Permohonan cuti atau tukar sesi menunggu lebih 2 hari</td></tr>
   </table>
