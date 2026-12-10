@@ -257,7 +257,18 @@ ul.chk pre{cursor:text}
     <li>Pilih <b>jenis cuti</b>, <b>tarikh mula &amp; tamat</b>, dan <b>sesi</b> (penuh hari / AM / PM sahaja).</li>
     <li>Isi <b>sebab</b> ringkas, kemudian <span class="ui">Hantar</span>.</li>
     <li>Status menjadi <b>Menunggu</b>. Selepas admin lulus, status menjadi <b>Lulus</b> dan jadual dikemas kini automatik.</li>
+    <li>Selepas menghantar, sistem bertanya sama ada anda mahu memaklumkan Admin melalui WhatsApp. Tekan <span class="ui">Hantar melalui WhatsApp</span> untuk membuka mesej yang siap diisi.</li>
   </ol>
+  <h3 id="mc-ck">MC dan cuti kecemasan</h3>
+  <p><b>MC (Cuti Sakit)</b> ialah apabila anda sendiri sakit. <b>CK (Cuti Kecemasan)</b> ialah untuk urusan kecemasan, contohnya kematian ahli keluarga. Kedua-duanya direkod oleh <b>Admin</b>, bukan dipohon melalui borang cuti.</p>
+  <ol class="steps">
+    <li>Tekan <span class="ui">Maklum MC / Kecemasan</span> di Dashboard, atau tekan tarikh berkenaan dalam Jadual Saya.</li>
+    <li>Pilih jenis (MC atau CK), tarikh, sesi, dan tulis sebab ringkas.</li>
+    <li>Tekan <span class="ui">Hantar kepada Admin</span>. WhatsApp dibuka dengan mesej siap diisi, termasuk tugasan asal anda pada hari itu.</li>
+    <li>Admin akan merekod cuti dalam sistem dan mengatur pengganti.</li>
+  </ol>
+  <h3>Ingatkan Admin</h3>
+  <p>Jika permohonan cuti anda masih <b>Menunggu</b> lebih daripada 2 hari, butang <span class="ui">Ingatkan</span> muncul di senarai cuti. Tekan untuk menghantar mesej ingatan kepada Admin melalui WhatsApp.</p>
   <div class="box tip"><b>Automatik</b>Sistem mengira bilangan hari (tidak termasuk hujung minggu &amp; cuti umum) dan memeriksa baki cuti anda. Jika anda bertugas FEV/MCH pada tarikh cuti, sistem mencari pengganti apabila cuti diluluskan.</div>
   <div class="box warn"><b>Had cuti serentak</b>Jika terlalu ramai MO bercuti pada tarikh sama, permohonan mungkin ditolak oleh sistem. Pilih tarikh lain atau berbincang dengan admin.</div>
 </section>
@@ -273,7 +284,7 @@ ul.chk pre{cursor:text}
   </ol>
   <div class="box tip"><b>Tip</b>Berbincang dahulu dengan rakan MO sebelum menghantar permohonan.</div>
   <h3>Mesej WhatsApp kepada rakan MO</h3>
-  <p>Ini satu-satunya templat WhatsApp yang dihantar oleh MO kepada MO lain. Templat lain dihantar oleh Admin (lihat <a href="#ad-wa">Bab 13</a>).</p>
+  <p>Selepas menghantar permohonan, sistem menawarkan mesej WhatsApp kepada rakan yang diminta. Contoh:</p>
   <pre style="white-space:pre-wrap;background:var(--soft,#f1f5f9);padding:12px 14px;border-radius:10px;font-size:13px">Dr. Lim Wei Jian,
 
 Saya telah menghantar permohonan *tukar sesi pagi* pada *Khamis, 10 Dis 2026* dengan anda melalui sistem MOnitor (OPD ↔ FEV). Mohon semak dan beri persetujuan di sistem:
@@ -281,6 +292,19 @@ Saya telah menghantar permohonan *tukar sesi pagi* pada *Khamis, 10 Dis 2026* de
 
 Terima kasih.
 — Dr. Aina Sofea</pre>
+  <h3>Mesej lain berkaitan tukar sesi</h3>
+  <ul>
+    <li><b>Jawapan kepada pemohon:</b> selepas anda menekan <span class="ui">Setuju</span> atau <span class="ui">Tolak</span>, sistem menawarkan mesej WhatsApp untuk memaklumkan pemohon.</li>
+    <li><b>Ingatan:</b> jika permohonan anda belum diputuskan lebih daripada 2 hari, butang <span class="ui">Ingatkan</span> muncul. Mesej dihantar kepada rakan (jika masih menunggu persetujuan rakan) atau kepada Admin (jika menunggu kelulusan Admin).</li>
+  </ul>
+  <h3>Butang WhatsApp dalam Jadual Saya</h3>
+  <p>Tekan mana-mana tarikh hari ini atau akan datang dalam Jadual Saya. Selain Mohon cuti dan Tukar sesi, terdapat:</p>
+  <ul>
+    <li><span class="ui">Minta rakan ganti On-call</span>: hanya muncul pada hari anda bertugas On-call. Pilih seorang rakan atau kumpulan MO. Jika rakan setuju, minta Admin tukar On-call dalam jadual.</li>
+    <li><span class="ui">Maklum MC / kecemasan</span>: sama seperti butang di Dashboard, dengan tarikh sudah diisi.</li>
+    <li><span class="ui">Tanya Admin</span>: tulis pertanyaan tentang tugasan pada hari itu. Mesej WhatsApp kepada Admin disertakan dengan tugasan anda.</li>
+  </ul>
+  <div class="box tip"><b>Nombor Admin</b>Mesej kepada Admin dihantar ke nombor telefon dalam profil Admin. Jika tiada nombor, WhatsApp dibuka tanpa penerima dan anda boleh memilih Admin sendiri.</div>
 </section>
 
 <section id="mo-profil" data-r="m a">
@@ -465,6 +489,12 @@ Terima kasih.
     <tr><td>Jadual diterbitkan (kumpulan)</td><td>Admin → kumpulan MO</td><td>Jadual bulanan diterbitkan</td></tr>
     <tr><td>Mesej gabungan</td><td>Admin → MO</td><td>Beberapa makluman untuk MO yang sama digabungkan dalam satu mesej</td></tr>
     <tr><td>Permohonan tukar sesi</td><td><b>MO → rakan MO</b></td><td>MO menghantar permohonan tukar sesi (lihat <a href="#mo-swap">Bab 5</a>)</td></tr>
+    <tr><td>Jawapan tukar sesi</td><td><b>MO → pemohon</b></td><td>Rakan menekan Setuju atau Tolak</td></tr>
+    <tr><td>Minta ganti On-call</td><td><b>MO → rakan MO / kumpulan</b></td><td>MO On-call tidak dapat bertugas waktu rehat</td></tr>
+    <tr><td>Permohonan cuti dihantar</td><td><b>MO → Admin</b></td><td>MO menghantar permohonan cuti (lihat <a href="#mo-cuti">Bab 4</a>)</td></tr>
+    <tr><td>Maklum MC / cuti kecemasan</td><td><b>MO → Admin</b></td><td>MO sakit (MC) atau ada kecemasan (CK)</td></tr>
+    <tr><td>Pertanyaan tentang jadual</td><td><b>MO → Admin</b></td><td>MO menekan Tanya Admin pada sesuatu tarikh</td></tr>
+    <tr><td>Ingatan permohonan belum diputuskan</td><td><b>MO → Admin / rakan</b></td><td>Permohonan cuti atau tukar sesi menunggu lebih 2 hari</td></tr>
   </table>
   <div class="box tip"><b>Ubah teks templat</b>Semua templat, termasuk templat tukar sesi untuk MO, boleh diubah oleh Admin di <span class="ui">Tetapan Sistem</span>. Ruang seperti {nama}, {tarikh} dan {sesi} diisi automatik oleh sistem.</div>
   <p>Pengumuman untuk semua MO boleh dibuat dari dashboard dan akan dipaparkan pada dashboard setiap MO.</p>
