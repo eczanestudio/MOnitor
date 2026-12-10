@@ -459,7 +459,7 @@ async function mcck(env, b) {
   const ur = await fetch(`${FS(env)}/${C}/users/${uid}`, { headers: { Authorization: "Bearer " + b.idToken } });
   if (!ur.ok) throw fail("Akses ditolak", 403);
   const me = dec({ mapValue: { fields: (await ur.json()).fields || {} } });
-  if (me.role !== "mo" || me.aktif !== true) throw fail("Hanya MO aktif boleh menggunakan fungsi ini", 403);
+  if (!(me.role === "mo" || (me.role === "admin" && me.bertugas === true)) || me.aktif !== true) throw fail("Hanya MO aktif boleh menggunakan fungsi ini", 403);
 
   const tok = await workerToken(env), H = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
   const getDoc = async p => { const r = await fetch(`${FS(env)}/${p}`, { headers: H }); if (r.status === 404) return null; if (!r.ok) throw fail(`Baca ${p.split("/").slice(-2).join("/")} gagal: ${r.status}`, 502); const j = await r.json(); return { data: dec({ mapValue: { fields: j.fields || {} } }), updateTime: j.updateTime }; };
@@ -486,8 +486,8 @@ async function mcck(env, b) {
 
   // 5. Data MO, admin & minimum staf
   const users = (await fsList(env, H, `${C}/users`)).map(u => ({ ...u, uid: u.uid || u.id }));
-  const mos = users.filter(u => u.role === "mo" && u.aktif !== false && u.uid !== uid);
-  const admins = users.filter(u => u.role === "admin" && u.aktif !== false).map(a => ({ nama: a.nama || "Admin", telefon: a.telefon || "", sapaan: a.sapaan || "" }));
+  const mos = users.filter(u => (u.role === "mo" || (u.role === "admin" && u.bertugas === true)) && u.aktif !== false && u.uid !== uid);
+  const admins = users.filter(u => u.role === "admin" && u.aktif !== false && u.uid !== uid).map(a => ({ nama: a.nama || "Admin", telefon: a.telefon || "", sapaan: a.sapaan || "" }));
   const duties = await fsList(env, H, `${C}/dutyTypes`).catch(() => []);
   const minOf = k => Number(duties.find(x => x.kod === k)?.minStaff || 0), ocOn = duties.find(x => x.kod === "OC")?.aktif !== false && !!duties.find(x => x.kod === "OC");
 
