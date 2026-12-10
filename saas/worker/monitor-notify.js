@@ -19,7 +19,7 @@
 //   POST /otp     {telefon}                       — hantar kod OTP percubaan (awam, terhad)
 //   POST /otpv    {telefon, kod}                  — sahkan OTP → tiket (awam, terhad)
 //   POST /trial   {appId, ticket}                 — cipta klinik percubaan + admin secara automatik (awam, perlu tiket OTP)
-//   POST /mcck    {idToken, cid, jenis, tarikh, sesi, sebab} — MO maklum MC / CK: rekod cuti, tolak baki, pilih pengganti OPD (MO sendiri hantar WhatsApp)
+//   POST /mcck    {idToken, cid, jenis, tarikh, sesi, sebab} — MO maklum MC / EL: rekod cuti, tolak baki, pilih pengganti OPD (MO sendiri hantar WhatsApp)
 //   POST /remind  {idToken, dry?}                 — senarai / hantar peringatan tamat langganan (pemilik sahaja; dry:true = pratonton)
 //   Cron (scheduled) — peringatan automatik setiap pagi jika dihidupkan di Konsol → Peringatan (Settings → Triggers → Cron: "0 1 * * *" = 9:00 pagi MYT)
 //
@@ -322,7 +322,7 @@ async function trial(env, b) {
     W(`clinics/${cid}`, { nama: g("namaKlinik"), singkatan: g("singkatan"), negeri: g("negeri"), status: "percubaan", tamat, tangguhHari: 3, pakej: pk.id, maxMO: Number(pk.maxMO), updatedAt: now, createdAt: now }, { currentDocument: { exists: false } }),
     W(`billing/${cid}`, { pakej: pk.id, pelan: pk.nama, harga: Number(pk.harga?.[1] ?? pk.harga?.["1"] ?? 0), mula: now.toISOString().slice(0, 10), namaAdmin: nama, telefonAdmin: g("telefon"), catatan: `Permohonan ${no} · ${Number(g("bilMO")) || "?"} MO · percubaan · diluluskan automatik (OTP WhatsApp)${g("catatan") ? " · " + g("catatan") : ""}`.slice(0, 500) }),
     W(`clinics/${cid}/users/${uid}`, { nama, emel, role: "admin", aktif: true, pinSet: false, urutan: 0, sapaan: "Salam sejahtera", telefon: "", tarikhMula: now.toISOString().slice(0, 10), tarikhTamat: null, createdAt: now }),
-    W(`clinics/${cid}/userPrivate/${uid}`, { telefon: "", alamat: "", bakiCuti: { CRK: 0, CTR: 0, MC: 0, CK: 0, CB: 0 } }),
+    W(`clinics/${cid}/userPrivate/${uid}`, { telefon: "", alamat: "", bakiCuti: { CR: 25, CTR: 20, MC: 7, EL: 5, CB: 0 } }),
     W(`clinics/${cid}/loginDirectory/${uid}`, { nama, emel, role: "admin", urutan: 0, aktif: true }),
     W(`applications/${id}`, { status: "diluluskan", clinicId: cid, diprosesPada: now, diprosesOleh: "auto (OTP WhatsApp)" }, { updateMask: { fieldPaths: ["status", "clinicId", "diprosesPada", "diprosesOleh"] } }),
     W(`ownerLog/${rnd(20)}`, { uid: "worker", emel: "worker", tindakan: "Tambah klinik (percubaan automatik)", butiran: `${cid} — permohonan ${no}`, masa: now })
@@ -443,9 +443,10 @@ async function turnstileOk(env, token, ip) {
 const OC_AWAY_W = ["CUTI", "OFF", "KRS", "PKD", "LAW"];
 const fp = (...seg) => seg.map(s => "`" + String(s).replace(/`/g, "\\`") + "`").join(".");
 async function mcck(env, b) {
-  const cid = String(b.cid || ""), jenis = String(b.jenis || ""), tarikh = String(b.tarikh || ""), sesi = String(b.sesi || ""), sebab = String(b.sebab || "").trim().slice(0, 300);
+  const cid = String(b.cid || "");let jenis = String(b.jenis || "");const tarikh = String(b.tarikh || ""), sesi = String(b.sesi || ""), sebab = String(b.sebab || "").trim().slice(0, 300);
   if (!/^[A-Za-z0-9_-]{2,64}$/.test(cid)) throw fail("Klinik tidak sah");
-  if (!["MC", "CK"].includes(jenis)) throw fail("Jenis mesti MC atau CK");
+  if (jenis === "CK") jenis = "EL";
+  if (!["MC", "EL"].includes(jenis)) throw fail("Jenis mesti MC atau EL");
   if (!["penuh", "pagi", "petang"].includes(sesi)) throw fail("Sesi tidak sah");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw fail("Tarikh tidak sah");
   if (!sebab) throw fail("Sila nyatakan sebab");
@@ -535,7 +536,7 @@ async function mcck(env, b) {
 
   // 10. Baki cuti (tolak serta-merta)
   const n = sesi === "penuh" ? 1 : 0.5, pv = await getDoc(`${C}/userPrivate/${uid}`);
-  const baki = { ...(pv?.data?.bakiCuti || {}) }; const bakiBaru = Number(baki[jenis] || 0) - n;
+  const baki = { ...(pv?.data?.bakiCuti || {}) }; const lama = { EL: "CK" }[jenis]; const bakiBaru = Number(baki[jenis] ?? (lama ? baki[lama] : 0) ?? 0) - n;
   if (bakiBaru < 0) amaran.push(`Baki ${jenis} menjadi negatif (${bakiBaru})`);
 
   // 11. Tulis semua sekali (commit atomik; jadual & baki dikunci dengan updateTime)

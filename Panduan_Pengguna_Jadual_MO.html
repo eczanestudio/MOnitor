@@ -120,7 +120,7 @@ ul.chk pre{cursor:text}
     <tr><td>Sesi AM / PM</td><td>Pagi / petang. Setiap hari dibahagi kepada dua sesi.</td></tr>
     <tr><td>Kod tugas</td><td>Contoh: OPD, FEV (Klinik Demam), MCH (Kesihatan Ibu &amp; Anak, dahulu dipaparkan sebagai KIA; sesetengah gambar masih menunjukkan KIA), dsb. Ditetapkan admin di Tetapan.</td></tr>
     <tr><td>On-call (OC)</td><td>MO yang bertugas semasa waktu rehat, <b>1–2 petang</b> (Jumaat 12:15–2:45 petang). Ia tugas tambahan; MO itu tetap bertugas pagi dan petang seperti biasa.</td></tr>
-    <tr><td>CRK / CTR</td><td>Cuti Rehat Khas / Cuti Tanpa Rekod (jenis cuti &amp; baki yang dijejak sistem).</td></tr>
+    <tr><td>CR / CTR</td><td>Cuti Rehat / Cuti Tanpa Rekod (jenis cuti &amp; baki yang dijejak sistem).</td></tr>
     <tr><td>Draf / Terbit</td><td>Jadual draf hanya dilihat admin. Selepas <b>Terbitkan</b>, semua MO boleh melihatnya.</td></tr>
     <tr><td>PIN</td><td>6 digit nombor untuk log masuk. Setiap pengguna ada PIN sendiri.</td></tr>
   </table>
@@ -190,7 +190,7 @@ ul.chk pre{cursor:text}
     <li data-k="e1" class="hot"><span class="tag w">WAJIB</span> <b>Gunakan Template CSV untuk mendaftar semua MO sekaligus.</b> Senarai MO → <span class="ui">Template CSV</span> → isi senarai MO dalam Excel/Google Sheets → salin → <span class="ui">Import MO</span> → tampal → <span class="ui">Cipta akaun</span>. <a href="#csv">Lihat langkah penuh (Bab 11)</a></li>
     <li data-k="e2" class="hot"><span class="tag w">WAJIB</span> <b>Muat turun senarai PIN awal</b> sebelum menutup tetingkap (dipaparkan sekali sahaja).</li>
     <li data-k="e3"><span class="tag w">WAJIB</span> Berikan PIN kepada setiap MO <b>secara peribadi</b> (tekan butang <span class="ui">WhatsApp</span> pada baris MO dalam tetingkap keputusan import), kemudian <b>padam fail PIN</b>. Jangan hantar ke kumpulan WhatsApp.</li>
-    <li data-k="e4"><span class="tag w">WAJIB</span> Semak <b>baki CRK/CTR</b> dan <b>urutan giliran</b> setiap MO (butang Edit).</li>
+    <li data-k="e4"><span class="tag w">WAJIB</span> Semak <b>baki CR/CTR</b> dan <b>urutan giliran</b> setiap MO (butang Edit).</li>
     <li data-k="e5"><span class="tag d">Disyorkan</span> Tetapan → <b>Penunjuk giliran</b>: pilih MO pertama untuk FEV dan MCH. Hanya perlu jika anda menjana jadual dengan <b>Giliran automatik</b>.</li>
     <li data-k="e7"><span class="tag w">WAJIB</span> Senarai MO → <span class="ui">Edit</span>: tandakan <b>Boleh On-call hari Jumaat</b> bagi MO yang boleh bertugas semasa waktu solat Jumaat. Tanpanya, On-call hari Jumaat dibiarkan kosong. <a href="#oncall">Lihat Bab 8</a></li>
     <li data-k="e6"><span class="tag d">Disyorkan</span> Minta setiap MO log masuk, tukar PIN, dan kemas kini nombor telefon.</li>
@@ -228,7 +228,7 @@ ul.chk pre{cursor:text}
 <section id="mo-dash" data-r="m">
   <h2><span class="n">2</span> Dashboard MO <span class="role m">MO</span></h2>
   <figure><img src="panduan_img/06-dashboard-mo.png" width="1280" height="900" loading="lazy" decoding="async" alt="Dashboard MO"><figcaption>Dashboard: tugasan hari ini dan esok, butang pantas (Mohon Cuti, Tukar Sesi, Jadual Saya), minggu ini, baki cuti dan pengumuman.</figcaption></figure>
-  <p>Selepas log masuk, anda melihat ringkasan tugasan hari ini, baki cuti CRK/CTR, permohonan yang sedang menunggu dan pengumuman dari admin. Gunakan menu di kiri (atau butang ☰ di telefon) untuk ke halaman lain.</p>
+  <p>Selepas log masuk, anda melihat ringkasan tugasan hari ini, baki cuti CR/CTR, permohonan yang sedang menunggu dan pengumuman dari admin. Gunakan menu di kiri (atau butang ☰ di telefon) untuk ke halaman lain.</p>
   <ul>
     <li>Butang 🌙 di atas menukar tema gelap/cerah.</li>
     <li>Butang <span class="ui">Asal / Moden</span> menukar gaya paparan.</li>
@@ -260,22 +260,22 @@ ul.chk pre{cursor:text}
     <li>Selepas menghantar, sistem bertanya sama ada anda mahu memaklumkan Admin melalui WhatsApp. Tekan <span class="ui">Hantar melalui WhatsApp</span> untuk membuka mesej yang siap diisi.</li>
   </ol>
   <h3 id="mc-ck">MC dan cuti kecemasan</h3>
-  <p><b>MC (Cuti Sakit)</b> ialah apabila anda sendiri sakit. <b>CK (Cuti Kecemasan)</b> ialah untuk urusan kecemasan, contohnya kematian ahli keluarga. MC dan CK tidak dipohon melalui borang cuti biasa. Gunakan butang <span class="ui">Maklum MC / Kecemasan</span>, dan sistem akan terus merekodnya.</p>
+  <p><b>MC (Cuti Sakit)</b> ialah apabila anda sendiri sakit. <b>EL (Cuti Kecemasan)</b> ialah untuk urusan kecemasan, contohnya kematian ahli keluarga. MC dan EL tidak dipohon melalui borang cuti biasa. Gunakan butang <span class="ui">Maklum MC / Kecemasan</span>, dan sistem akan terus merekodnya.</p>
   <ol class="steps">
     <li>Tekan <span class="ui">Maklum MC / Kecemasan</span> di Dashboard, atau tekan tarikh berkenaan dalam Jadual Saya.</li>
-    <li>Pilih jenis (MC atau CK), tarikh (<b>hari ini atau esok sahaja</b>), sesi, dan tulis sebab ringkas.</li>
+    <li>Pilih jenis (MC atau EL), tarikh (<b>hari ini atau esok sahaja</b>), sesi, dan tulis sebab ringkas.</li>
     <li>Tekan <span class="ui">Rekod &amp; sediakan mesej</span>. Sistem akan:
       <ul>
-        <li>merekod cuti anda (status <b>Lulus</b>, perlu semakan Admin) dan menolak baki MC/CK serta-merta;</li>
+        <li>merekod cuti anda (status <b>Lulus</b>, perlu semakan Admin) dan menolak baki MC/EL serta-merta;</li>
         <li>menukar petak anda dalam jadual kepada CUTI;</li>
         <li>jika anda bertugas <b>FEV, MCH atau On-call</b>, memilih seorang MO yang bertugas OPD sebagai pengganti dan mengemas kini jadual.</li>
       </ul>
     </li>
     <li>Satu senarai butang dipaparkan: <span class="ui">Hantar kepada Admin</span> dan <span class="ui">Hantar kepada</span> setiap pengganti. Tekan setiap butang untuk membuka WhatsApp dengan mesej siap ditaip, kemudian tekan <em>Send</em>. Butang yang sudah ditekan ditanda ✓.</li>
   </ol>
-  <figure><img src="panduan_img/31-mcck-hantar-mesej.png" width="1280" height="860" loading="lazy" decoding="async" alt="MC direkod"><figcaption>Selepas MC/CK direkod, tekan setiap butang untuk menghantar WhatsApp kepada Admin dan setiap pengganti.</figcaption></figure>
-  <div class="box tip"><b>Terlepas menghantar?</b>Dalam senarai cuti anda, tekan butang <span class="ui">Mesej</span> pada rekod MC/CK tersebut untuk membuka semula senarai butang.</div>
-  <div class="box warn"><b>Untuk tarikh lain</b>MC atau CK selain hari ini dan esok perlu dimaklumkan terus kepada Admin.</div>
+  <figure><img src="panduan_img/31-mcck-hantar-mesej.png" width="1280" height="860" loading="lazy" decoding="async" alt="MC direkod"><figcaption>Selepas MC/EL direkod, tekan setiap butang untuk menghantar WhatsApp kepada Admin dan setiap pengganti.</figcaption></figure>
+  <div class="box tip"><b>Terlepas menghantar?</b>Dalam senarai cuti anda, tekan butang <span class="ui">Mesej</span> pada rekod MC/EL tersebut untuk membuka semula senarai butang.</div>
+  <div class="box warn"><b>Untuk tarikh lain</b>MC atau EL selain hari ini dan esok perlu dimaklumkan terus kepada Admin.</div>
   <h3 id="minta-batal">Batal cuti</h3>
   <ul>
     <li><b>Masih Menunggu:</b> tekan <span class="ui">Batal</span> dalam senarai cuti. Permohonan terus dibatalkan.</li>
@@ -336,7 +336,7 @@ Terima kasih.
 
 <section id="ad-dash" data-r="a">
   <h2><span class="n">7</span> Dashboard Admin <span class="role a">ADMIN</span></h2>
-  <figure><img src="panduan_img/13-dashboard-admin.png" width="1280" height="900" loading="lazy" decoding="async" alt="Dashboard admin"><figcaption>Dashboard admin: ringkasan hari ini, Agihan Tugas Hari Ini (termasuk On-call), permohonan menunggu dan amaran (cth. permintaan MO membatalkan cuti, MC/CK automatik yang perlu semakan).</figcaption></figure>
+  <figure><img src="panduan_img/13-dashboard-admin.png" width="1280" height="900" loading="lazy" decoding="async" alt="Dashboard admin"><figcaption>Dashboard admin: ringkasan hari ini, Agihan Tugas Hari Ini (termasuk On-call), permohonan menunggu dan amaran (cth. permintaan MO membatalkan cuti, MC/EL automatik yang perlu semakan).</figcaption></figure>
   <p>Admin melihat menu tambahan di bahagian <b>Pentadbiran</b>: Senarai MO, Tetapan Sistem, Makluman WA dan Rekod Aktiviti. Kad di dashboard menunjukkan permohonan cuti / tukar sesi yang perlu tindakan.</p>
 </section>
 
@@ -398,7 +398,7 @@ Terima kasih.
   </ol>
   <figure><img src="panduan_img/17-luluskan-cuti.png" width="1280" height="860" loading="lazy" decoding="async" alt="Luluskan cuti"><figcaption>Pengesahan kelulusan: baki cuti ditolak dan jadual dikemas kini secara automatik.</figcaption></figure>
   <ul>
-    <li>Apabila diluluskan: baki CRK/CTR ditolak, sel jadual ditanda cuti, dan <b>pengganti FEV/MCH</b> dicari secara automatik.</li>
+    <li>Apabila diluluskan: baki CR/CTR ditolak, sel jadual ditanda cuti, dan <b>pengganti FEV/MCH</b> dicari secara automatik.</li>
     <li><span class="ui">Batal cuti</span> pada cuti yang sudah lulus akan memulangkan baki dan membuka semula sel jadual.</li>
     <li>Dalam dialog Batal cuti, pilihan <b>Pulihkan tugasan asal</b> ditanda secara lalai:
       <ul>
@@ -437,16 +437,19 @@ Terima kasih.
   <figure><img src="panduan_img/20-tambah-mo.webp" width="1280" height="900" loading="lazy" decoding="async" alt="Tambah MO"><figcaption>Borang Tambah MO.</figcaption></figure>
   <ol class="steps">
     <li>Tekan <span class="ui">+ Tambah MO</span>.</li>
-    <li>Isi nama, emel (sebagai ID akaun), telefon, tarikh mula, baki CRK/CTR. <b>Tarikh mula</b> ialah tarikh MO mula bertugas; hari sebelumnya ditanda OFF dalam jadual.</li>
+    <li>Isi nama, emel (sebagai ID akaun), telefon, tarikh mula, baki CR/CTR. <b>Tarikh mula</b> ialah tarikh MO mula bertugas; hari sebelumnya ditanda OFF dalam jadual.</li>
     <li>Tandakan <b>Boleh On-call hari Jumaat</b> jika MO itu boleh bertugas semasa waktu rehat Jumaat (12:15–2:45 petang, merangkumi waktu solat Jumaat). Biarkan kosong jika tidak.</li>
     <li>Sistem menjana <b>PIN awal</b> — berikan kepada MO secara peribadi. MO akan menukarnya semasa log masuk pertama.</li>
   </ol>
+  <h3 id="jenis-cuti">Jenis cuti dan baki lalai</h3>
+  <table class="tbl"><tr><th>Kod</th><th>Jenis</th><th>Baki lalai</th></tr><tr><td><b>CR</b></td><td>Cuti Rehat (tahunan)</td><td>25 hari</td></tr><tr><td><b>CTR</b></td><td>Cuti Tanpa Rekod</td><td>20 hari</td></tr><tr><td><b>MC</b></td><td>Cuti Sakit</td><td>7 hari</td></tr><tr><td><b>EL</b></td><td>Cuti Kecemasan</td><td>5 hari</td></tr></table>
+  <p>Nilai lalai digunakan apabila MO baharu ditambah atau lajur baki dalam CSV dibiarkan kosong. Ubah baki setiap MO di <span class="ui">Senarai MO → Edit</span> jika kelayakan berbeza (cth. CR 30 hari bagi MO yang berkhidmat 10 tahun ke atas). MO boleh melihat baki sendiri di Dashboard dan halaman Profil.</p>
   <h3 id="csv">Import ramai MO sekaligus — guna Template CSV ⭐</h3>
   <div class="box tip" style="border-width:0 0 0 6px;font-size:15.5px"><b>⭐ Cara paling mudah: gunakan Template CSV</b>
   Admin <b>sangat digalakkan</b> menggunakan butang <span class="ui">Template CSV</span>, bukan menambah MO satu persatu:
   <ul style="margin:6px 0 0">
     <li><b>Jimat masa</b>: 10 hingga 50 MO didaftarkan dalam satu langkah, bukan satu borang setiap MO.</li>
-    <li><b>Kurang kesilapan</b>: lajur sudah tersusun (Nama, Emel, Telefon, Tarikh mula, CRK, CTR), dan sistem menyemak setiap baris sebelum akaun dicipta, termasuk emel tidak sah atau berulang.</li>
+    <li><b>Kurang kesilapan</b>: lajur sudah tersusun (Nama, Emel, Telefon, Tarikh mula, CR, CTR, MC, EL), dan sistem menyemak setiap baris sebelum akaun dicipta, termasuk emel tidak sah atau berulang.</li>
     <li><b>PIN dijana automatik</b> untuk setiap MO, dan boleh diberikan kepada MO melalui butang WhatsApp dengan mesej siap diisi.</li>
     <li><b>Boleh disediakan lebih awal</b>: isi templat dalam Excel/Google Sheets, semak dengan tenang, kemudian import.</li>
     <li><b>Boleh digunakan semula</b> apabila MO baharu melapor diri.</li>
@@ -454,7 +457,7 @@ Terima kasih.
   <figure><img src="panduan_img/21-import-mo.webp" width="1280" height="900" loading="lazy" decoding="async" alt="Import MO"><figcaption>Import MO (pukal): tampal data, semak pratonton, cipta akaun.</figcaption></figure>
   <ol class="steps">
     <li>Tekan <span class="ui">Template CSV</span> untuk muat turun templat. Buka dalam Excel / Google Sheets.</li>
-    <li>Padam baris contoh, isi satu MO setiap baris: <b>Nama, Emel</b>, Telefon, Tarikh mula (DD/MM/YYYY), CRK, CTR. Jika tarikh mula dikosongkan, sistem menggunakan <b>tarikh hari import</b>.</li>
+    <li>Padam baris contoh, isi satu MO setiap baris: <b>Nama, Emel</b>, Telefon, Tarikh mula (DD/MM/YYYY), CR, CTR. Jika tarikh mula dikosongkan, sistem menggunakan <b>tarikh hari import</b>.</li>
     <li>Pilih semua sel (termasuk tajuk) → <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
     <li>Tekan <span class="ui">Import MO</span> → tampal (<kbd>Ctrl</kbd>+<kbd>V</kbd>) dalam kotak.</li>
     <li>Semak pratonton. Baris merah (emel tidak sah / berulang) akan dilangkau.</li>
@@ -527,7 +530,7 @@ Terima kasih.
     <tr><td>Jawapan tukar sesi</td><td><b>MO → pemohon</b></td><td>Rakan menekan Setuju atau Tolak</td></tr>
     <tr><td>Minta ganti On-call</td><td><b>MO → rakan MO / kumpulan</b></td><td>MO On-call tidak dapat bertugas waktu rehat</td></tr>
     <tr><td>Permohonan cuti dihantar</td><td><b>MO → Admin</b></td><td>MO menghantar permohonan cuti (lihat <a href="#mo-cuti">Bab 4</a>)</td></tr>
-    <tr><td>Maklum MC / cuti kecemasan</td><td><b>MO → Admin</b></td><td>MO sakit (MC) atau ada kecemasan (CK); cuti dan pengganti sudah direkod sistem</td></tr>
+    <tr><td>Maklum MC / cuti kecemasan</td><td><b>MO → Admin</b></td><td>MO sakit (MC) atau ada kecemasan (EL); cuti dan pengganti sudah direkod sistem</td></tr>
     <tr><td>Makluman kepada pengganti</td><td><b>MO → MO pengganti</b></td><td>Sistem menetapkan MO OPD sebagai pengganti FEV, MCH atau On-call</td></tr>
     <tr><td>Pengumuman baharu</td><td><b>Admin → kumpulan</b></td><td>Admin menyimpan pengumuman baharu</td></tr>
     <tr><td>Minta batal cuti yang telah lulus</td><td><b>MO → Admin</b></td><td>MO menekan Minta batal pada cuti yang sudah diluluskan</td></tr>
@@ -566,7 +569,7 @@ Terima kasih.
     <li>Lulus/tolak cuti dan tukar sesi sepanjang bulan.</li>
     <li>Hujung bulan: eksport sandaran JSON.</li>
     <li>Bayar invois langganan → tekan <b>Saya telah bayar</b> → simpan resit PDF selepas disahkan. <a href="#ad-langganan">Bab 16</a></li>
-    <li>Awal tahun: kemas kini baki cuti CRK/CTR setiap MO &amp; tambah cuti umum tahun baharu.</li>
+    <li>Awal tahun: kemas kini baki cuti CR/CTR setiap MO &amp; tambah cuti umum tahun baharu.</li>
   </ol>
 </section>
 
