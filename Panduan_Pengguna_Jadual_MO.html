@@ -119,7 +119,7 @@ ul.chk pre{cursor:text}
     <tr><th>Istilah</th><th>Maksud</th></tr>
     <tr><td>Sesi AM / PM</td><td>Pagi / petang. Setiap hari dibahagi kepada dua sesi.</td></tr>
     <tr><td>Kod tugas</td><td>Contoh: OPD, FEV (Klinik Demam), MCH (Kesihatan Ibu &amp; Anak, dahulu dipaparkan sebagai KIA; sesetengah gambar masih menunjukkan KIA), dsb. Ditetapkan admin di Tetapan.</td></tr>
-    <tr><td>On-call (OC)</td><td>MO yang bertugas semasa waktu rehat, <b>1–2 petang</b> (Jumaat 12:15–2:45 petang). Ia tugas tambahan; MO itu tetap bertugas pagi dan petang seperti biasa.</td></tr>
+    <tr><td>On-call (OC)</td><td>MO yang bertugas semasa waktu rehat, <b>1–2 petang</b> (Jumaat 12:15–2:45 petang). Ia tugas tambahan; MO itu tetap bertugas pagi dan petang seperti biasa. Jika diaktifkan, ada juga <b>On-call 24 jam</b> pada Sabtu, Ahad dan cuti umum.</td></tr>
     <tr><td>CR / CTR</td><td>Cuti Rehat / Cuti Tanpa Rekod (jenis cuti &amp; baki yang dijejak sistem).</td></tr>
     <tr><td>Draf / Terbit</td><td>Jadual draf hanya dilihat admin. Selepas <b>Terbitkan</b>, semua MO boleh melihatnya.</td></tr>
     <tr><td>PIN</td><td>6 digit nombor untuk log masuk. Setiap pengguna ada PIN sendiri.</td></tr>
@@ -365,12 +365,30 @@ Terima kasih.
   <ul>
     <li><b>Tugas tambahan</b>: MO On-call tetap bertugas OPD, FEV atau MCH pada pagi dan petang. On-call tidak dikira dalam minimum staf setiap sesi atau had cuti serentak.</li>
     <li><b>Adil</b>: MO yang paling sedikit On-call bulan itu dipilih dahulu. Jika bilangannya sama, sistem mengikut urutan giliran.</li>
-    <li><b>Tidak dipilih</b>: MO yang bercuti pada hari itu (termasuk separuh hari), atau yang berkursus, bertugas di PKD atau membuat lawatan sekolah.</li>
+    <li><b>Tidak dipilih</b>: MO yang bercuti pada hari itu (termasuk separuh hari), atau yang ada <b>tugas luar klinik</b>. Secara lalai, tugas luar klinik ialah KRS (kursus), PKD, LAW (lawatan), MTG (mesyuarat), CME dan PROG (program).</li>
     <li><b>Hari Jumaat</b>: waktu rehat ialah 12:15–2:45 petang. Hanya MO yang ditanda <b>Boleh On-call hari Jumaat</b> di Senarai MO dipilih.</li>
-    <li><b>Hujung minggu dan cuti umum</b>: tiada On-call.</li>
+    <li><b>Hujung minggu dan cuti umum</b>: tiada On-call waktu rehat. Jika klinik ada On-call 24 jam, lihat bahagian di bawah.</li>
     <li><b>Amaran</b>: hari kerja tanpa On-call disenaraikan dalam tetingkap Jana Jadual. Dashboard memberi amaran jika MO On-call hari ini bercuti atau tiada di klinik.</li>
   </ul>
   <p><b>Tukar On-call secara manual:</b> klik sel MO pengganti pada tarikh itu, tandakan <span class="ui">On-call waktu rehat</span>, kemudian tekan <span class="ui">Simpan Tugasan</span>. MO On-call sebelumnya diganti secara automatik. Pilihan manual dikekalkan apabila jadual dijana semula, kecuali MO itu kemudiannya bercuti.</p>
+  <div class="box"><b>Tukar senarai tugas luar klinik</b>Buka <span class="ui">Tetapan Sistem</span> → <b>Jenis Kerja</b> → <span class="ui">Edit</span> pada kod berkenaan, kemudian tanda atau buang tanda <b>Tugas luar klinik</b>. Contohnya, jika CME diadakan di klinik sendiri, buang tanda pada CME supaya MO yang hadir CME masih boleh dipilih untuk On-call.</div>
+  <h3 id="oncall24">On-call 24 jam (Sabtu, Ahad &amp; cuti umum)</h3>
+  <p>Klinik yang ada MO bertugas <b>24 jam</b> pada hujung minggu dan cuti umum boleh mengaktifkan ciri ini. Ciri ini tidak aktif secara lalai.</p>
+  <ol>
+    <li>Buka <span class="ui">Tetapan Sistem</span> → <b>Jenis Kerja</b> → <span class="ui">Edit</span> pada baris <b>OC</b>.</li>
+    <li>Isi <b>On-call 24 jam Sabtu, Ahad &amp; cuti umum — bilangan MO sehari</b> (cth. <b>1</b>). Isi <b>0</b> untuk mematikan ciri ini.</li>
+    <li>Tekan <span class="ui">Simpan</span>. Lajur Min baris OC kini menunjukkan <b>1/hari · 24j: 1</b>.</li>
+    <li><span class="ui">Jana Jadual</span> atau <span class="ui">Sambung Giliran Bulan Lepas</span> supaya Sabtu, Ahad dan cuti umum diisi.</li>
+  </ol>
+  <ul>
+    <li><b>Giliran berasingan</b>: On-call 24 jam mempunyai giliran dan kiraan sendiri, berasingan daripada On-call waktu rehat. Giliran bersambung ke bulan berikutnya.</li>
+    <li><b>Adil</b>: MO yang paling sedikit On-call 24 jam bulan itu dipilih dahulu.</li>
+    <li><b>Tidak berturut-turut</b>: MO yang On-call 24 jam semalam tidak dipilih lagi hari ini (cth. Sabtu dan Ahad) jika ada MO lain.</li>
+    <li><b>Cuti</b>: MO yang bercuti pada tarikh itu tidak dipilih.</li>
+    <li><b>Tiada rehat gantian</b>: sistem tidak memberi OFF selepas On-call 24 jam. MO bertugas seperti biasa pada hari bekerja berikutnya.</li>
+    <li><b>Paparan</b>: dalam Jadual Bulanan, cip <b>OC</b> bertanda kecil <b>24j</b>. Jadual Saya menunjukkan <b>On-call 24 jam</b>. Dashboard pada hari hujung minggu menyenaraikan MO On-call 24 jam, dan <b>Agihan Tugas Bulanan</b> ada lajur <b>On-call 24j</b>.</li>
+  </ul>
+  <p><b>Tukar secara manual:</b> klik sel MO pengganti pada hari Sabtu, Ahad atau cuti umum itu, tandakan <span class="ui">On-call 24 jam (hujung minggu / cuti umum)</span>, kemudian tekan <span class="ui">Simpan Tugasan</span>. MO sebelumnya diganti secara automatik.</p>
   <div class="box tip"><b>Klinik tiada On-call?</b>Buka <span class="ui">Tetapan Sistem</span> → <b>Jenis Kerja</b> dan tekan butang nyahaktif pada baris <b>OC</b>. Sistem berhenti memilih On-call dan tidak lagi memberi amaran.</div>
   <h3>Cara membaca sel jadual</h3>
   <ul>
@@ -509,7 +527,7 @@ Terima kasih.
     <li><b>FEV dan MCH</b>: bilangan MO yang diagih setiap sesi oleh <b>Sambung Giliran Bulan Lepas</b> dan <b>Giliran automatik</b>. Contoh: MCH 2 bermaksud 2 MO pagi dan 2 MO petang.</li>
     <li><b>OPD</b>: untuk amaran kurang staf sahaja. MO yang tiada tugasan lain tetap diisi OPD.</li>
     <li><b>0</b> bermaksud tiada minimum. FEV atau MCH yang ditetapkan 0 tidak diagih secara automatik.</li>
-    <li><b>On-call (OC)</b>: dikira setiap hari, bukan setiap sesi. Lajur Min menunjukkan <b>1/hari</b>. Untuk mematikan On-call, nyahaktifkan kod OC. <a href="#oncall">Lihat Bab 8</a></li>
+    <li><b>On-call (OC)</b>: dikira setiap hari, bukan setiap sesi. Lajur Min menunjukkan <b>1/hari</b>, dan <b>· 24j: N</b> jika On-call 24 jam diaktifkan (<a href="#oncall24">lihat di sini</a>). Untuk mematikan On-call, nyahaktifkan kod OC. Setiap jenis kerja juga ada pilihan <b>Tugas luar klinik</b>: MO dengan tugas itu tidak dipilih untuk On-call. <a href="#oncall">Lihat Bab 8</a></li>
   </ul>
   <div class="box warn"><b>Had cuti turut berubah</b>Jika had cuti serentak ditetapkan <b>Automatik</b>, had = MO aktif − jumlah semua minimum. Contoh: 10 MO − 6 (3+1+2) = 4 MO boleh bercuti pada sesi yang sama. Jadual sedia ada tidak diagih semula sehingga anda menjananya semula.</div>
 </section>
