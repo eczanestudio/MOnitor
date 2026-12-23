@@ -440,7 +440,9 @@ async function turnstileOk(env, token, ip) {
    Mesej WhatsApp dihantar SENDIRI oleh MO dari aplikasi (bukan Fonnte).
    Ditulis dengan akaun Worker supaya MO tidak perlu kuasa menulis jadual.
    ================================================================ */
-const OC_AWAY_W = ["CUTI", "OFF", "KRS", "PKD", "LAW"];
+const OC_AWAY_DEF_W = ["KRS", "PKD", "LAW", "MTG", "CME", "PROG"];
+/* Kod "tiada di klinik" untuk On-call: CUTI, OFF + jenis kerja bertanda luarKlinik (lalai seperti OC_AWAY_DEF_W) */
+const ocAwayW = duties => { const have = new Set(duties.map(t => t.kod)); return ["CUTI", "OFF", ...duties.filter(t => !["CUTI", "OFF"].includes(t.kod) && (t.luarKlinik ?? OC_AWAY_DEF_W.includes(t.kod))).map(t => t.kod), ...OC_AWAY_DEF_W.filter(k => !have.has(k))]; };
 const fp = (...seg) => seg.map(s => "`" + String(s).replace(/`/g, "\\`") + "`").join(".");
 async function mcck(env, b) {
   const cid = String(b.cid || "");let jenis = String(b.jenis || "");const tarikh = String(b.tarikh || ""), sesi = String(b.sesi || ""), sebab = String(b.sebab || "").trim().slice(0, 300);
@@ -473,16 +475,21 @@ async function mcck(env, b) {
   const dk = t => new Date(t + MYT).toISOString().slice(0, 10), now = Date.now(), hariIni = dk(now), esok = dk(now + 864e5);
   if (tarikh !== hariIni && tarikh !== esok) throw fail("MC / cuti kecemasan hanya boleh dimaklumkan untuk hari ini atau esok. Untuk tarikh lain, hubungi Admin.");
   const [y, m, d] = tarikh.split("-").map(Number), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  if (wd === 0 || wd === 6) throw fail("Tarikh itu hujung minggu");
   const holidays = await fsList(env, H, `${C}/holidays`);
-  if (holidays.some(h => h.tarikh === tarikh)) throw fail("Tarikh itu cuti umum");
+  const hm = wd === 0 || wd === 6 || holidays.some(h => h.tarikh === tarikh);
 
   // 4. Jadual bulan itu (mesti diterbitkan)
   const mk = tarikh.slice(0, 7), day = String(d), SP = `${C}/schedules/${mk}`;
   const sd = await getDoc(SP); if (!sd || sd.data.status !== "diterbitkan") throw fail("Jadual bulan itu belum diterbitkan — sila hubungi Admin");
   const days = sd.data.days || {}, dd = days[day] || {}, mine = dd[uid] || {};
-  const SS = sesi === "penuh" ? ["am", "pm"] : sesi === "pagi" ? ["am"] : ["pm"];
-  if (SS.every(s => (mine[s]?.codes || []).includes("CUTI"))) throw fail("Anda sudah direkod bercuti pada sesi itu");
+  /* Hujung minggu / cuti umum: hanya untuk MO yang On-call 24 jam hari itu (sehari penuh, tiada sel jadual) */
+  const ocHari = sd.data.oncall?.[day];
+  if (hm) {
+    if (!(ocHari?.hm && (ocHari.uids || []).includes(uid))) throw fail("Tarikh itu hujung minggu / cuti umum. MC atau EL hanya perlu dimaklumkan jika anda On-call 24 jam pada hari itu.");
+    if (sesi !== "penuh") throw fail("On-call 24 jam: pilih Sehari penuh");
+  }
+  const SS = hm ? [] : sesi === "penuh" ? ["am", "pm"] : sesi === "pagi" ? ["am"] : ["pm"];
+  if (!hm && SS.every(s => (mine[s]?.codes || []).includes("CUTI"))) throw fail("Anda sudah direkod bercuti pada sesi itu");
 
   // 5. Data MO, admin & minimum staf
   const users = (await fsList(env, H, `${C}/users`)).map(u => ({ ...u, uid: u.uid || u.id }));
@@ -494,9 +501,9 @@ async function mcck(env, b) {
   // 6. Sel baharu MO pemohon
   const nm = me.nama || "MO", cells = {}, changes = [], amaran = [], tiadaCalon = [], ganti = {};
   const cuti = { codes: ["CUTI"], locked: true, lockSource: "leave", note: `${jenis} — dimaklum MO (automatik)` };
-  const newMine = { ...mine }; for (const s of SS) newMine[s] = cuti; cells[uid] = newMine;
+  const newMine = { ...mine }; for (const s of SS) newMine[s] = cuti; if (!hm) cells[uid] = newMine;
   const txt = c => (c?.codes || []).join("+") || "—";
-  changes.push({ uid, nama: nm, jenis: "cuti", dari: `${txt(mine.am)} / ${txt(mine.pm)}`, ke: `${txt(newMine.am)} / ${txt(newMine.pm)}`, sebab: `${jenis} (${sesi}) – ${sebab} [dimaklum MO, automatik]` });
+  changes.push({ uid, nama: nm, jenis: "cuti", dari: hm ? "OC 24 jam" : `${txt(mine.am)} / ${txt(mine.pm)}`, ke: hm ? "CUTI" : `${txt(newMine.am)} / ${txt(newMine.pm)}`, sebab: `${jenis} (${sesi}) – ${sebab} [dimaklum MO, automatik]` });
 
   // 7. Pengganti FEV / MCH (kod lama KIA) daripada MO yang hanya bertugas OPD pada sesi itu
   const monthCnt = (u, code) => Object.values(days).reduce((n, x) => n + ["am", "pm"].filter(s => (x?.[u]?.[s]?.codes || []).includes(code)).length, 0);
@@ -517,9 +524,9 @@ async function mcck(env, b) {
   // 8. Pengganti On-call (waktu rehat) — jika MO pemohon On-call dan tidak hadir waktu rehat (penuh / pagi)
   const ocDay = sd.data.oncall?.[day], ocUids = ocDay?.uids || [];
   let newOc = null;
-  if (ocOn && ocUids.includes(uid) && sesi !== "petang") {
+  if (!hm && ocOn && ocUids.includes(uid) && sesi !== "petang") {
     const fri = wd === 5, ocCnt = u => Object.values(sd.data.oncall || {}).filter(x => (x?.uids || []).includes(u)).length;
-    const away = u => ["am", "pm"].some(s => (cur(u)[s]?.codes || []).some(c => OC_AWAY_W.includes(c)));
+    const AW = ocAwayW(duties), away = u => ["am", "pm"].some(s => (cur(u)[s]?.codes || []).some(c => AW.includes(c)));
     const cand = mos.filter(mo => !ocUids.includes(mo.uid) && !away(mo.uid) && (!fri || mo.ocJumaat === true))
       .sort((p, q) => ocCnt(p.uid) - ocCnt(q.uid) || (ganti[p.uid] ? 1 : 0) - (ganti[q.uid] ? 1 : 0) || (p.urutan || 999) - (q.urutan || 999))[0];
     if (!cand) tiadaCalon.push({ kod: "OC", sesi: "rehat" });
@@ -530,27 +537,47 @@ async function mcck(env, b) {
     }
   }
 
+  // 8b. Pengganti On-call 24 jam (Sabtu, Ahad, cuti umum): giliran adil, langkau MO bercuti, elak hari berturut-turut
+  if (hm) {
+    const ymd = n => `${mk}-${String(n).padStart(2, "0")}`;
+    const slots = await fsList(env, H, `${C}/leaveSlots`).catch(() => []);
+    const onLeave = u => slots.some(l => l.uid === u && l.status === "lulus" && l.mula <= tarikh && l.tamat >= tarikh);
+    const hmCnt = u => Object.values(sd.data.oncall || {}).filter(x => x?.hm && (x.uids || []).includes(u)).length;
+    const jiran = u => [Number(day) - 1, Number(day) + 1].some(n => { const o = sd.data.oncall?.[String(n)]; return o?.hm && (o.uids || []).includes(u); });
+    const asas = mos.filter(mo => !ocUids.includes(mo.uid) && !onLeave(mo.uid) && (!mo.tarikhMula || mo.tarikhMula <= tarikh) && (!mo.tarikhTamat || mo.tarikhTamat >= tarikh));
+    const susun = (p, q) => hmCnt(p.uid) - hmCnt(q.uid) || (p.urutan || 999) - (q.urutan || 999);
+    const cand = asas.filter(mo => !jiran(mo.uid)).sort(susun)[0] || asas.sort(susun)[0];
+    if (!cand) tiadaCalon.push({ kod: "OC", sesi: "24 jam" });
+    else {
+      newOc = { uids: ocUids.map(u => u === uid ? cand.uid : u), locked: true, hm: true };
+      changes.push({ uid: cand.uid, nama: cand.nama || "", jenis: "oncall", dari: "OC 24 jam: " + nm, ke: "OC 24 jam", sebab: `Ganti On-call 24 jam ${nm} (${jenis}) [automatik]` });
+      (ganti[cand.uid] ??= { uid: cand.uid, nama: cand.nama || "", telefon: cand.telefon || "", sapaan: cand.sapaan || "", tugas: [] }).tugas.push({ kod: "OC", sesi: "24 jam" });
+      if (jiran(cand.uid)) amaran.push(`${cand.nama || "Pengganti"} juga On-call 24 jam pada hari bersebelahan`);
+    }
+  }
+
   // 9. Amaran OPD di bawah minimum selepas pengganti diambil
   for (const s of SS) { const mOPD = minOf("OPD"); if (!mOPD) continue; const n = Object.keys({ ...dd, ...cells }).filter(u => u !== uid && (cur(u)[s]?.codes || []).includes("OPD")).length; if (n < mOPD) amaran.push(`OPD sesi ${s === "am" ? "pagi" : "petang"} tinggal ${n} orang (minimum ${mOPD})`); }
   if (tiadaCalon.length) amaran.push("Tiada pengganti layak untuk: " + tiadaCalon.map(x => `${x.kod} (${x.sesi === "am" ? "pagi" : x.sesi === "pm" ? "petang" : x.sesi})`).join(", ") + " — Admin perlu atur sendiri");
 
   // 10. Baki cuti (tolak serta-merta)
-  const n = sesi === "penuh" ? 1 : 0.5, pv = await getDoc(`${C}/userPrivate/${uid}`);
+  const n = hm ? 0 : sesi === "penuh" ? 1 : 0.5, pv = await getDoc(`${C}/userPrivate/${uid}`);
   const baki = { ...(pv?.data?.bakiCuti || {}) }; const lama = { EL: "CK" }[jenis]; const bakiBaru = Number(baki[jenis] ?? (lama ? baki[lama] : 0) ?? 0) - n;
+  if (hm) amaran.push("Hujung minggu / cuti umum — baki cuti tidak ditolak");
   if (bakiBaru < 0) amaran.push(`Baki ${jenis} menjadi negatif (${bakiBaru})`);
 
   // 11. Tulis semua sekali (commit atomik; jadual & baki dikunci dengan updateTime)
   const nowD = new Date(), iso = nowD.toISOString(), lid = rnd(20), DOC = p => DOCN(env, `${C}/${p}`);
   const entries = changes.map(c => ({ ...c, tarikh, masa: iso, oleh: nm + " (automatik)", olehUid: uid }));
   const daysPatch = { [day]: Object.fromEntries(Object.entries(cells)) }, mask = Object.keys(cells).map(u => fp("days", day, u));
-  const schFields = { days: daysPatch, updatedAt: nowD, updatedBy: uid };
+  const schFields = { ...(Object.keys(cells).length ? { days: daysPatch } : {}), updatedAt: nowD, updatedBy: uid };
   if (newOc) { schFields.oncall = { [day]: newOc }; mask.push(fp("oncall", day)); }
   mask.push("updatedAt", "updatedBy");
   const pengganti = Object.values(ganti);
   const writes = [
     { update: { name: DOC(`schedules/${mk}`), fields: encF(schFields) }, updateMask: { fieldPaths: mask }, currentDocument: { updateTime: sd.updateTime },
       updateTransforms: [{ fieldPath: "perubahan", appendMissingElements: { values: entries.map(enc) } }] },
-    { update: { name: DOC(`leaves/${lid}`), fields: encF({ uid, namaMO: nm, jenis, mula: tarikh, tamat: tarikh, sesi, jumlahHari: n, hariDitolak: n, sebab, status: "lulus", sumber: "mo_auto", perluSemak: true, catatanAdmin: "Dimaklum oleh MO — direkod automatik, perlu semakan Admin", pengganti: pengganti.map(g => ({ uid: g.uid, nama: g.nama, tugas: g.tugas })), amaran, tugasAsal: { am: mine.am?.codes || [], pm: mine.pm?.codes || [] }, createdAt: nowD, decidedAt: nowD, decidedBy: "sistem" }) }, currentDocument: { exists: false } },
+    { update: { name: DOC(`leaves/${lid}`), fields: encF({ uid, namaMO: nm, jenis, mula: tarikh, tamat: tarikh, sesi, jumlahHari: n, hariDitolak: n, sebab, status: "lulus", sumber: "mo_auto", perluSemak: true, catatanAdmin: "Dimaklum oleh MO — direkod automatik, perlu semakan Admin", pengganti: pengganti.map(g => ({ uid: g.uid, nama: g.nama, tugas: g.tugas })), amaran, tugasAsal: { am: mine.am?.codes || [], pm: mine.pm?.codes || [] }, ...(hm ? { oc24: true } : {}), createdAt: nowD, decidedAt: nowD, decidedBy: "sistem" }) }, currentDocument: { exists: false } },
     { update: { name: DOC(`leaveSlots/${lid}`), fields: encF({ uid, mula: tarikh, tamat: tarikh, sesi, jenis, status: "lulus" }) } },
     pv ? { update: { name: DOC(`userPrivate/${uid}`), fields: encF({ bakiCuti: { [jenis]: bakiBaru } }) }, updateMask: { fieldPaths: [fp("bakiCuti", jenis)] }, currentDocument: { updateTime: pv.updateTime } }
        : { update: { name: DOC(`userPrivate/${uid}`), fields: encF({ bakiCuti: { [jenis]: bakiBaru } }) }, currentDocument: { exists: false } },
